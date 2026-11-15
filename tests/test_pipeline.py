@@ -249,6 +249,6 @@ def test_metadata_consistency():
     assert pat_counts["Icterícia Neonatal"] == 7
     assert pat_counts["Citomegalovírus"] == 4
     assert pat_counts["Anemia"] == 2
-    assert pat_counts["Refluxo Gastroesofágico"] == 1
+    assert pat_counts["Displasia Broncopulmonar"] == 1
     assert pat_counts["Persistência do Canal Arterial"] == 1
     assert sum(pat_counts.values()) == 39
