@@ -26,10 +26,11 @@ aase_trabalho/
 │   ├── metadata.csv                          ← Mapeamento e contagens das 6 classes predominantes
 │   └── normalisation_params.csv              ← Parâmetros Z-score ajustados estritamente no treino
 ├── 04_modeling/
-│   ├── regressao_carga_dessaturacao.ipynb    ← Regressão (Baseline, OLS, Ridge com LOO CV) ✅
-│   ├── classificacao_patologia.ipynb         ← Classificação (Baseline, k-NN, Árvore, NB com LOO CV) ✅
-│   ├── clustering_perfis_clinicos.ipynb      ← Agrupamento não supervisionado (k-Means, PCA) ✅
-│   ├── notas_modelacao.md                    ← Resultados empíricos, métricas e interpretação clínica
+│   ├── 02_regressao_carga_dessaturacao.ipynb    ← Regressão (Baseline, OLS, Ridge com LOO CV) ✅
+│   ├── 03_classificacao_patologia.ipynb         ← Classificação (Baseline, k-NN, Árvore, NB com LOO CV) ✅
+│   ├── 01_clustering_perfis_clinicos.ipynb      ← Agrupamento não supervisionado (k-Means, PCA) ✅
+│   ├── relatorio_04.md                       ← Relatório da Fase 4 (com ressalvas R1–R20)
+│   ├── analise_critica_e_notas_modelacao.md  ← Diário técnico: aulas vs estado, iterações, erros corrigidos
 │   └── predicoes_teste.csv                   ← Previsões no conjunto de teste independente
 ├── tests/
 │   └── test_pipeline.py                      ← Suíte de testes automáticos (pytest: 17 testes) ✅
@@ -91,7 +92,7 @@ jupyter nbconvert --to notebook --execute --inplace 03_data_preparation/data_pre
 jupyter nbconvert --to notebook --execute --inplace 03_data_preparation/validacao_data_preparation.ipynb
 
 # Modelação e Avaliação
-jupyter nbconvert --to notebook --execute --inplace 04_modeling/regressao_carga_dessaturacao.ipynb
-jupyter nbconvert --to notebook --execute --inplace 04_modeling/classificacao_patologia.ipynb
-jupyter nbconvert --to notebook --execute --inplace 04_modeling/clustering_perfis_clinicos.ipynb
+jupyter nbconvert --to notebook --execute --inplace 04_modeling/02_regressao_carga_dessaturacao.ipynb
+jupyter nbconvert --to notebook --execute --inplace 04_modeling/03_classificacao_patologia.ipynb
+jupyter nbconvert --to notebook --execute --inplace 04_modeling/01_clustering_perfis_clinicos.ipynb
 ```

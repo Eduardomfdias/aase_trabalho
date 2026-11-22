@@ -1,0 +1,74 @@
+{
+  "ficheiro": "cls_D_arvore.joblib",
+  "tarefa": "classificação",
+  "formulacao": "D",
+  "classes": [
+    "Não respiratória",
+    "Respiratória"
+  ],
+  "features": [
+    "sat_o2_mean",
+    "sat_o2_min",
+    "sat_o2_std",
+    "desat_pct",
+    "puls_rate_mean",
+    "perfusion_mean"
+  ],
+  "n_treino": 39,
+  "agrupamento": {
+    "Respiratória": [
+      "Displasia Broncopulmonar",
+      "Doença das Membranas Hialinas"
+    ]
+  },
+  "validacao": "Stratified 5-Fold × 10",
+  "metricas_cv": {
+    "acc": 0.6359,
+    "bac": 0.639,
+    "f1": 0.6246,
+    "kappa": 0.2598,
+    "auc": 0.678,
+    "rec": 0.65
+  },
+  "sklearn": "1.9.1",
+  "data": "2026-11-22",
+  "permutacao_p": 0.2857,
+  "regras": [
+    {
+      "regra": "sat_o2_min ≤ 93.98 E puls_rate_mean > 143.23 E puls_rate_mean ≤ 161.92",
+      "prevista": "Respiratória",
+      "n": 14,
+      "precisao": 1.0
+    },
+    {
+      "regra": "sat_o2_min ≤ 93.98 E puls_rate_mean ≤ 143.23 E perfusion_mean > 1.10",
+      "prevista": "Não respiratória",
+      "n": 11,
+      "precisao": 0.5454545454545454
+    },
+    {
+      "regra": "sat_o2_min > 93.98 E perfusion_mean ≤ 1.26",
+      "prevista": "Não respiratória",
+      "n": 7,
+      "precisao": 1.0
+    },
+    {
+      "regra": "sat_o2_min ≤ 93.98 E puls_rate_mean ≤ 143.23 E perfusion_mean ≤ 1.10",
+      "prevista": "Respiratória",
+      "n": 5,
+      "precisao": 1.0
+    },
+    {
+      "regra": "sat_o2_min ≤ 93.98 E puls_rate_mean > 143.23 E puls_rate_mean > 161.92",
+      "prevista": "Não respiratória",
+      "n": 1,
+      "precisao": 1.0
+    },
+    {
+      "regra": "sat_o2_min > 93.98 E perfusion_mean > 1.26",
+      "prevista": "Respiratória",
+      "n": 1,
+      "precisao": 1.0
+    }
+  ]
+}

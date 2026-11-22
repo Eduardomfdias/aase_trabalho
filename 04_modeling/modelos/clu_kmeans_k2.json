@@ -1,0 +1,44 @@
+{
+  "ficheiro": "clu_kmeans_k2.joblib",
+  "tarefa": "clustering",
+  "features": [
+    "sat_o2_mean",
+    "sat_o2_min",
+    "sat_o2_std",
+    "desat_pct",
+    "puls_rate_mean",
+    "perfusion_mean"
+  ],
+  "n_treino": 47,
+  "mapa_cluster_perfil": {
+    "0": "Perfil com dessaturações",
+    "1": "Perfil estável"
+  },
+  "centroides": {
+    "Perfil com dessaturações": {
+      "sat_o2_mean": 94.796,
+      "sat_o2_min": 87.173,
+      "sat_o2_std": 2.208,
+      "desat_pct": 2.518,
+      "puls_rate_mean": 150.802,
+      "perfusion_mean": 1.183
+    },
+    "Perfil estável": {
+      "sat_o2_mean": 96.726,
+      "sat_o2_min": 92.407,
+      "sat_o2_std": 1.429,
+      "desat_pct": 0.039,
+      "puls_rate_mean": 139.09,
+      "perfusion_mean": 1.205
+    }
+  },
+  "tamanhos": {
+    "Perfil com dessaturações": 11,
+    "Perfil estável": 36
+  },
+  "silhueta": 0.3555,
+  "davies_bouldin": 1.1767,
+  "fisher_p_perfil_x_respiratoria": 0.1189,
+  "sklearn": "1.9.1",
+  "data": "2026-11-22"
+}

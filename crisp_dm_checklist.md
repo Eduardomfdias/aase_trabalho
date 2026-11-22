@@ -1,7 +1,7 @@
 # Checklist CRISP-DM — Projeto AASE 2026/27
 
 Projeto: **NeoData Clinics — Análise de Sinais e Episódios Clínicos Neonatais**  
-Estado global: **Fases 1 a 4 Concluídas ✅ | Fase 5 Avaliação Metodológica Concluída ✅ / Operacional Parcial 🟡 | Fase 6 (Deployment / Projeto 2) Por Realizar ⏳**
+Estado global: **Fases 1 a 3 Concluídas ✅ | Fase 4 Modeling — Iteração 2 concluída ✅ (`04_modeling/04_sintese_modeling.ipynb`) | Fase 5 Evaluation 🔄 por consolidar | Fase 6 (Deployment / Projeto 2) Por Realizar ⏳**
 
 ---
 
@@ -67,27 +67,30 @@ Estado global: **Fases 1 a 4 Concluídas ✅ | Fase 5 Avaliação Metodológica 
 
 ---
 
-## Fase 4 — Modeling (Modelação) ✅
+## Fase 4 — Modeling (Modelação) ✅ — consolidado em `04_modeling/04_sintese_modeling.ipynb`
 
-- [x] **Selecionar Técnicas de Modelação**
-  - [x] Regressão: Baseline Mediana, Regressão Linear OLS, Ridge Regularizado ($\lambda=10.0$)
-  - [x] Classificação: Baseline Maioritária, k-NN ($k=3$), Árvore de Decisão (`max_depth=3`), Gaussian Naive Bayes
-  - [x] Clustering: k-Means ($k=2$ a 5) e Agrupamento Hierárquico
-- [x] **Gerar Plano de Teste**
-  - [x] Validação Leave-One-Out (LOO CV) para máxima robustez em amostras pequenas ($n=40$ e $n=39$)
-  - [x] Partição 80/20 independente para confirmação
-- [x] **Construir Modelos**
-  - [x] Execução de `04_modeling/regressao_carga_dessaturacao.ipynb`
-  - [x] Execução de `04_modeling/classificacao_patologia.ipynb`
-  - [x] Execução de `04_modeling/clustering_perfis_clinicos.ipynb`
-- [x] **Avaliar Modelos**
-  - [x] Regressão: Baseline MAE=3.451 supera OLS (12.874) e Ridge (7.023)
-  - [x] Classificação: Baseline Maioritária Accuracy=61.54% supera modelos complexos
-  - [x] Clustering: Solução $k=2$ (Silhueta=0.2263, DB=1.6246) com perfis estável (78.7%) vs instável (21.3%)
+- [x] **Selecionar Técnicas de Modelação** (`04_sintese_modeling.ipynb` §1)
+  - [x] Técnicas por ODM com justificação; tabela de pressupostos verificada com os dados; técnicas excluídas (MLP, SMOTE, PCA como input)
+  - [x] Clustering: k-Means e Ward, k = 2..10 · Regressão: Baseline, OLS, Ridge (+log1p), Poisson, Árvore, RF · Classificação: Baseline, kNN, Árvore, NB, LogReg, RF
+- [x] **Gerar Plano de Teste** (`04_sintese_modeling.ipynb` §2)
+  - [x] Classificação: Stratified 5-Fold × 10 (C/D), LOO só para 6 classes; teste de permutação
+  - [x] Regressão: LOO (R² sobre previsões out-of-fold agregadas)
+  - [x] Nested CV para ajuste de hiperparâmetros sem otimismo
+  - [x] Holdout 80/20 abandonado como avaliação principal (variância demonstrada com 500 divisões)
+- [x] **Construir Modelos** (`04_sintese_modeling.ipynb` §3)
+  - [x] Tabela de parâmetros com justificação
+  - [x] Modelos guardados em `04_modeling/modelos/` (`.joblib` + metadados JSON)
+  - [x] Descrição: regras da árvore com cobertura/precisão, importâncias RF, centróides dos perfis
+- [x] **Avaliar Modelos** (`04_sintese_modeling.ipynb` §4)
+  - [x] Ranking formal por ODM (silhueta / MAE / Kappa)
+  - [x] CS-DM1 conservador ✅ (silhueta 0,355) · CS-DM2 ❌ (nenhum modelo bate a mediana) · CS-DM3 C ✅ significativo (p = 0,04), D ✅ nominal não significativo (p = 0,12)
+  - [x] Revisão do CS-DM3 com Kappa (> 0,20 / > 0,40)
+  - [x] Revised parameter settings (Iteração 1 → 2); plausibilidade clínica; potencial de deployment
+  - [ ] Comentários de especialista do domínio — sem clínico disponível (limitação declarada)
 
 ---
 
-## Fase 5 — Evaluation (Avaliação) 🟡 (Metodológica: Concluída | Operacional: Parcial)
+## Fase 5 — Evaluation (Avaliação) 🔄 — ver `05_evaluation/plano_execucao_evaluation.md`
 
 - [x] **Avaliar Resultados face aos Objetivos de Negócio**
   - [x] ON1 (Estratificação de risco): **Atingido** via clustering não supervisionado (grupos interpretáveis e fisiologicamente consistentes).

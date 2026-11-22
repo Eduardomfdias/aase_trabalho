@@ -1,0 +1,11 @@
+# Ambiente do projeto AASE 2026/27 (testado com Python 3.12)
+# Instalação:  python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
+numpy==2.5.5
+scipy==1.18.1
+scikit-learn==1.9.1
+matplotlib==3.11.2
+joblib==1.6.0
+pytest==9.2.0
+# Execução dos notebooks
+nbconvert==7.17.2
+ipykernel==7.4.0

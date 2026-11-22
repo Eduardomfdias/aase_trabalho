@@ -17,7 +17,7 @@ Trabalhar prioritariamente nos seguintes ficheiros:
 - `03_data_preparation/dataset_final.csv`
 - `03_data_preparation/dataset_regressao_24h.csv`
 - `03_data_preparation/metadata.csv`
-- `04_modeling/regressao_carga_dessaturacao.ipynb`
+- `04_modeling/02_regressao_carga_dessaturacao.ipynb`
 - `04_modeling/predicoes_teste.csv`
 
 Não assumir que esta lista é exaustiva. Inspecionar a estrutura real do repositório antes de modificar ficheiros.

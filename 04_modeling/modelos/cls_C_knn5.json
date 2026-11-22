@@ -1,0 +1,39 @@
+{
+  "ficheiro": "cls_C_knn5.joblib",
+  "tarefa": "classificação",
+  "formulacao": "C",
+  "classes": [
+    "Icterícia",
+    "Outras",
+    "Respiratória"
+  ],
+  "features": [
+    "sat_o2_mean",
+    "sat_o2_min",
+    "sat_o2_std",
+    "desat_pct",
+    "puls_rate_mean",
+    "perfusion_mean"
+  ],
+  "n_treino": 39,
+  "agrupamento": {
+    "Respiratória": [
+      "Displasia Broncopulmonar",
+      "Doença das Membranas Hialinas"
+    ],
+    "Icterícia": [
+      "Icterícia Neonatal"
+    ],
+    "Outras": "restantes"
+  },
+  "validacao": "Stratified 5-Fold × 10",
+  "metricas_cv": {
+    "acc": 0.641,
+    "bac": 0.491,
+    "f1": 0.5007,
+    "kappa": 0.2613
+  },
+  "sklearn": "1.9.1",
+  "data": "2026-11-22",
+  "permutacao_p": 0.0399
+}

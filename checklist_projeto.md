@@ -34,7 +34,7 @@
 
 ### Data Preparation
 - [x] Reconciliação rigorosa de identificadores (58 brutos → 47 normalizados em SV; 45 brutos → 39 normalizados em Pat)
-- [x] Reconciliação clínica de patologias (EP001: Refluxo Gastroesofágico com 26 registos > Displasia com 25)
+- [x] Reconciliação clínica de patologias (EP001 = Displasia Broncopulmonar, após remoção do mapeamento "rge" do `MAPA_PAT`)
 - [x] Tratamento de valores inválidos (242 registos excluídos por limites fisiológicos)
 - [x] Consolidação de 60 grupos de timestamps duplicados pela mediana
 - [x] Feature engineering por episódio: médias, desvios-padrão, mínimos, máximos e % dessaturação
@@ -47,36 +47,30 @@
 
 ---
 
-## Entrega 3 — Modeling & Evaluation · ⏰ semana 14/12/2026 (Estado: Concluído na Modelação Técnica ✅ / Parcial na Competição Externa 🟡)
+## Entrega 3 — Modeling & Evaluation · ⏰ semana 14/12/2026 (Estado: Modeling ✅ Iteração 2 · Evaluation 🔄 · Kaggle ⬜)
 
-### Modelação — Regressão (prever carga de dessaturação futura)
-- [x] Baseline (mediana do treino = 0.0)
-- [x] Modelo 1 — Regressão Linear (OLS)
-- [x] Modelo 2 — Ridge Regularizado ($\lambda=10.0$)
-- [x] Imputação de omissos pela mediana ajustada exclusivamente no treino
-- [x] Validação Leave-One-Out (LOO CV, n=40) e partição 80/20 (treino=32, teste=8)
-- [x] Métricas calculadas: MAE, RMSE, R² (Baseline supera modelos lineares devido a 70% de zeros)
+> Notebook consolidado da Fase 4: `04_modeling/04_sintese_modeling.ipynb` (§1 técnicas e pressupostos · §2 plano de teste · §3 parâmetros, modelos e descrição · §4 ranking e avaliação).
+> Ambiente: `requirements.txt` (`python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt`).
 
-### Modelação — Classificação (prever patologia predominante)
-- [x] Baseline (classe maioritária: DMH com 61,54% acurácia)
-- [x] Modelo 1 — k-NN ($k=3$)
-- [x] Modelo 2 — Árvore de Decisão (`max_depth=3`)
-- [x] Modelo 3 — Gaussian Naive Bayes
-- [x] Validação Leave-One-Out (LOO CV, n=39) e teste 80/20 (n=7)
-- [x] Métricas calculadas: Accuracy, F1-macro, F1-weighted e Matrizes de Confusão
+### Iteração 1 (documentada como primeira iteração CRISP-DM)
+- [x] Regressão: Baseline, OLS, Ridge λ=10 — holdout 80/20 + LOO
+- [x] Classificação 6 classes: Baseline, kNN k=3, Árvore d=3, Naive Bayes — holdout + LOO (falha CS-DM3)
+- [x] Clustering: k-Means k = 2..5, 14 features (silhueta 0,226)
 
-### Modelação — Clustering (perfis exploratórios)
-- [x] Padronização Z-score e redução dimensional PCA (2 componentes)
-- [x] K-Means avaliado para $k \in [2, 5]$ (Inércia, Silhueta, Davies-Bouldin)
-- [x] Seleção de $k=2$ (Silhueta = 0.2263, Davies-Bouldin = 1.6246)
-- [x] Caracterização descritiva dos grupos: Perfil com saturação média mais elevada (78,7%) vs Perfil com maior frequência de dessaturações (21,3%), com ressalva metodológica sobre a separação modesta
+### Iteração 2 (após análise crítica das aulas — `04_modeling/analise_critica_e_notas_modelacao.md`)
+- [x] Classificação: agrupamento clínico a priori C (3 classes) e D (binária); Stratified 5-Fold × 10; Kappa, BalAcc, AUC, Recall; teste de permutação
+- [x] Classificação: nested CV (§13), curvas ROC / Precision-Recall / ganho (§14), regras da árvore com cobertura, precisão e estabilidade (§15)
+- [x] Regressão: `log1p`, 5 preditores clínicos, Poisson/Árvore/RF, NMAE, influência do EP026, parte 1 do hurdle; nested CV de λ (§10)
+- [x] Clustering: k = 2..10, cotovelo + silhueta, k-Means vs Ward, 6 features, validação cluster × grupo de patologia (Fisher)
+- [x] Modelos aprovados guardados em `04_modeling/modelos/` (6 modelos + metadados JSON)
+- [x] Testes de modelação em `tests/test_pipeline.py` (agrupamento C/D, features sem alvo, modelos guardados)
 
-### Avaliação e Validação Global
-- [x] Comparação de modelos por abordagem com análise crítica dos resultados
-- [x] Suíte de testes automáticos com 17 testes parametrizados em `tests/test_pipeline.py` (100% de sucesso)
-- [x] Execução e validação sequencial de todos os 5 notebooks sem falhas
-- [x] Relatório técnico de modelação documentado (`04_modeling/notas_modelacao.md`)
-- [ ] Submissão na plataforma Kaggle (por realizar externamente)
+### Avaliação (Fase 5)
+- [x] Critérios técnicos: CS-DM1 conservador ✅ · CS-DM2 ❌ · CS-DM3 C ✅ (p = 0,04) / D ✅ nominal (p = 0,12)
+- [x] Avaliação face aos critérios de negócio CS-N1–CS-N4 (`05_evaluation/avaliacao_resultados.md`), revisão do processo (`revisao_processo.md`), próximos passos (`proximos_passos.md`) e resumo clínico CS-N4 (`resumo_clinico.md`)
+- [ ] Figuras finais da avaliação (`05_evaluation/figuras/`)
+- [ ] Relatório final de Modeling & Evaluation
+- [ ] **Submissão Kaggle** — decisão D1 em aberto: a competição pede *length of stay* (regressão) e *pathology* (classificação), com 30% da nota por ranking
 
 ---
 

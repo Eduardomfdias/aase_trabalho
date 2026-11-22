@@ -252,3 +252,85 @@ def test_metadata_consistency():
     assert pat_counts["Displasia Broncopulmonar"] == 1
     assert pat_counts["Persistência do Canal Arterial"] == 1
     assert sum(pat_counts.values()) == 39
+
+
+# -----------------------------------------------------------------------------
+# 5. MODELAÇÃO (Fase 4) — agrupamento de classes, features e modelos guardados
+# -----------------------------------------------------------------------------
+
+RESP = {"Doença das Membranas Hialinas", "Displasia Broncopulmonar"}
+FEATS_6 = ["sat_o2_mean", "sat_o2_min", "sat_o2_std", "desat_pct", "puls_rate_mean", "perfusion_mean"]
+FEATS_5 = ["sat_o2_mean", "sat_o2_min", "sat_o2_std", "carga_desat_janela", "puls_rate_mean"]
+TARGET_COLS_CLS = {"pat_predominante", "pat_label", "carga_dessaturacao", "duracao_dias"}
+TARGET_COLS_REG = {"carga_dessaturacao_futura", "n_registos_futuro", "n_spo2_futuro_validos"}
+MODELOS = MODEL_DIR / "modelos"
+
+
+def agrupar(pat: str, opcao: str) -> str:
+    """Réplica do agrupamento clínico a priori usado em 03_classificacao_patologia.ipynb §9."""
+    if opcao == "D":
+        return "Respiratória" if pat in RESP else "Não respiratória"
+    if pat in RESP:
+        return "Respiratória"
+    return "Icterícia" if pat == "Icterícia Neonatal" else "Outras"
+
+
+def _rows_final():
+    with open(DATA_PREP / "dataset_final.csv", newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def test_agrupamento_C_contagens():
+    from collections import Counter
+    cnt = Counter(agrupar(r["pat_predominante"], "C") for r in _rows_final() if r["pat_predominante"])
+    assert cnt == {"Respiratória": 25, "Icterícia": 7, "Outras": 7}
+
+
+def test_agrupamento_D_contagens():
+    from collections import Counter
+    cnt = Counter(agrupar(r["pat_predominante"], "D") for r in _rows_final() if r["pat_predominante"])
+    assert cnt == {"Respiratória": 25, "Não respiratória": 14}
+    assert min(cnt.values()) >= 5, "Stratified 5-Fold exige ≥ 5 episódios por classe"
+
+
+def test_ep001_e_dbp():
+    ep001 = next(r for r in _rows_final() if r["episodio"] == "EP001")
+    assert ep001["pat_predominante"] == "Displasia Broncopulmonar"
+
+
+def test_features_classificacao_sem_alvo():
+    cols = set(_rows_final()[0].keys())
+    assert set(FEATS_6) <= cols
+    assert not (set(FEATS_6) & TARGET_COLS_CLS)
+
+
+def test_features_regressao_sem_alvo():
+    with open(DATA_PREP / "dataset_regressao_24h.csv", newline="", encoding="utf-8") as f:
+        cols = set(next(csv.DictReader(f)).keys())
+    assert set(FEATS_5) <= cols
+    assert not (set(FEATS_5) & TARGET_COLS_REG)
+
+
+@pytest.mark.parametrize("nome", ["cls_C_knn5", "cls_D_rf", "cls_D_arvore", "clu_kmeans_k2",
+                                  "reg_ridge_log1p", "reg_hurdle_parte1_logreg"])
+def test_modelos_guardados_com_metadados(nome):
+    import json
+    assert (MODELOS / f"{nome}.joblib").exists(), f"falta {nome}.joblib — executar o notebook correspondente"
+    meta = json.loads((MODELOS / f"{nome}.json").read_text(encoding="utf-8"))
+    assert meta["features"], "metadados sem lista de features"
+    assert not (set(meta["features"]) & (TARGET_COLS_CLS | TARGET_COLS_REG))
+
+
+def test_modelo_D_prevê_classes_validas():
+    joblib = pytest.importorskip("joblib")
+    pytest.importorskip("sklearn")
+    m = joblib.load(MODELOS / "cls_D_rf.joblib")
+    X = [[float(r[c]) for c in FEATS_6] for r in _rows_final() if r["pat_predominante"]]
+    assert set(m.predict(X)) <= {"Respiratória", "Não respiratória"}
+
+
+def test_clustering_mapa_perfis():
+    import json
+    meta = json.loads((MODELOS / "clu_kmeans_k2.json").read_text(encoding="utf-8"))
+    assert sorted(meta["mapa_cluster_perfil"].values()) == ["Perfil com dessaturações", "Perfil estável"]
+    assert sum(meta["tamanhos"].values()) == 47

@@ -1,0 +1,22 @@
+{
+  "ficheiro": "reg_hurdle_parte1_logreg.joblib",
+  "tarefa": "classificação (parte 1 hurdle)",
+  "alvo": "carga_dessaturacao_futura > 0",
+  "features": [
+    "sat_o2_mean",
+    "sat_o2_min",
+    "sat_o2_std",
+    "carga_desat_janela",
+    "puls_rate_mean"
+  ],
+  "n_treino": 40,
+  "validacao": "Stratified 5-Fold × 10",
+  "metricas_cv": {
+    "auc": 0.6432
+  },
+  "baseline_mae": 3.4515,
+  "aprovado_deployment": false,
+  "nota": "Sinal modesto; candidato a indicador de triagem",
+  "sklearn": "1.9.1",
+  "data": "2026-11-22"
+}

@@ -1,0 +1,36 @@
+{
+  "ficheiro": "reg_ridge_log1p.joblib",
+  "tarefa": "regressão",
+  "alvo": "carga_dessaturacao_futura",
+  "features": [
+    "n_registos_janela",
+    "n_spo2_validos",
+    "n_all_validos",
+    "sat_o2_mean",
+    "sat_o2_std",
+    "sat_o2_min",
+    "sat_o2_max",
+    "puls_rate_mean",
+    "puls_rate_std",
+    "puls_rate_min",
+    "puls_rate_max",
+    "perfusion_mean",
+    "perfusion_std",
+    "perfusion_min",
+    "perfusion_max",
+    "carga_desat_janela"
+  ],
+  "n_treino": 40,
+  "validacao": "LOO",
+  "metricas_cv": {
+    "mae": 3.7509,
+    "rmse": 14.0679,
+    "nmae": 4.3834,
+    "r2": -0.0349
+  },
+  "baseline_mae": 3.4515,
+  "aprovado_deployment": false,
+  "nota": "Não bate o baseline (CS-DM2 não atingido)",
+  "sklearn": "1.9.1",
+  "data": "2026-11-22"
+}
