@@ -68,7 +68,7 @@
 ### Avaliação (Fase 5)
 - [x] Critérios técnicos: CS-DM1 conservador ✅ · CS-DM2 ❌ · CS-DM3 C ✅ (p = 0,04) / D ✅ nominal (p = 0,12)
 - [x] Avaliação face aos critérios de negócio CS-N1–CS-N4 (`05_evaluation/avaliacao_resultados.md`), revisão do processo (`revisao_processo.md`), próximos passos (`proximos_passos.md`) e resumo clínico CS-N4 (`resumo_clinico.md`)
-- [ ] Figuras finais da avaliação (`05_evaluation/figuras/`)
+- [x] Figuras finais da avaliação (`05_evaluation/figuras/`, geradas por `05_figuras_evaluation.ipynb`)
 - [ ] Relatório final de Modeling & Evaluation
 - [ ] **Submissão Kaggle** — decisão D1 em aberto: a competição pede *length of stay* (regressão) e *pathology* (classificação), com 30% da nota por ranking
 

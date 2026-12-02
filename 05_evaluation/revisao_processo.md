@@ -70,7 +70,7 @@ O regresso da Modeling à Data Preparation é uma iteração prevista pelo CRISP
 | M4 | Alvo de regressão normalizado pela cobertura (carga por hora) | 3/4 | Média |
 | M5 | Limiar de decisão com custos clínicos dos erros | 4/5 | Média |
 | M6 | Classificação com features de uma janela inicial (uso prospetivo) | 3/4 | Baixa (fora do ON3 retrospetivo) |
-| M7 | Figuras finais da avaliação (`figuras/`) | 5 | Média |
+| M7 | ~~Figuras finais da avaliação (`figuras/`)~~ ✅ 02/12 (`05_figuras_evaluation.ipynb`) | 5 | — |
 
 ### 3.2 A repetir
 
@@ -88,4 +88,5 @@ O regresso da Modeling à Data Preparation é uma iteração prevista pelo CRISP
 |---|---|
 | Notebooks de modelação 01–04 executados em ambiente limpo (`.venv`, `requirements.txt`) | ✅ (22/11) |
 | Testes `tests/` (`.venv/bin/python -m pytest -q tests`) | ✅ 30 passam (22/11) |
-| Notebooks de DU/DP re-executados do zero | ⬜ Por fazer antes da entrega (A2) |
+| Notebooks de DU/DP re-executados do zero | ✅ (02/12): CSV gerados idênticos byte a byte; o `validacao_data_preparation.ipynb` tinha outputs antigos (EP001 = Refluxo) e foi substituído pela versão re-executada |
+| Re-verificação dos notebooks de modelação 01–04 | ✅ (02/12): outputs idênticos; nos `modelos/*.json` só muda a data. O `03_…` tinha a §8 (matrizes de confusão) sem output e foi substituído pela versão re-executada |

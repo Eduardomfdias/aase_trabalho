@@ -1,0 +1,744 @@
+# AASE — Análise de Sinais e Episódios Clínicos
+
+**Relatório: Modeling · Evaluation**
+
+Universidade do Minho — Escola de Engenharia
+UC: Aprendizagem Automática em Sistemas Empresariais (AASE) — Grupo 2
+Autores: Eduardo Dias (pg61456), Gonçalo Pinto (pg65643), Lucas Costa (pg65650), Rui Carneiro (pg63791)
+2026/27 — Dezembro de 2026
+
+> Relatório das fases 4 (Modeling) e 5 (Evaluation) do CRISP-DM, na mesma estrutura do relatório `AASE_DU_DP.md` (Business Understanding · Data Understanding · Data Preparation). As figuras estão em `figuras/` e são geradas por `05_figuras_evaluation.ipynb`. O único ponto em aberto está assinalado com **[A COMPLETAR]** (competição Kaggle, secção 3.3.3).
+
+---
+
+## Resumo
+
+O presente relatório documenta as fases de Modeling e Evaluation do projeto AASE – Análise de Sinais e Episódios Clínicos, desenvolvido no âmbito da unidade curricular de Aprendizagem Automática em Sistemas Empresariais segundo a metodologia CRISP-DM. Partindo dos datasets construídos na fase de Data Preparation, com 47 episódios de internamento neonatal, foram construídos e avaliados modelos para os três objetivos definidos no Business Understanding: agrupamento dos doentes em perfis fisiológicos, regressão da carga de dessaturação futura e classificação da patologia predominante.
+
+A modelação decorreu em duas iterações. A primeira revelou que o holdout 80/20 era instável com esta dimensão de amostra e que a classificação em seis patologias não era avaliável. A segunda adotou validação cruzada repetida, validação cruzada aninhada e testes de permutação, e reformulou o alvo de classificação em grupos clínicos de patologias. Os resultados mostram dois perfis fisiológicos interpretáveis (estável e com dessaturações recorrentes), uma discriminação fraca mas acima do acaso entre doença respiratória e não respiratória, e a impossibilidade de prever a magnitude da dessaturação futura acima de um modelo de referência. A oxigenação, em particular a SpO₂ mínima, é a informação dominante nos três objetivos. A fase de Evaluation conclui que o ON1 é atingido em grande parte, o ON3 parcialmente e o ON2 não, aprova três modelos para o sistema de Business Intelligence do Projeto 2 e propõe reformular a previsão da severidade como uma triagem binária às 24 horas.
+
+**Palavras-chave:** CRISP-DM, prospeção de dados, neonatologia, sinais vitais, agrupamento, regressão, classificação, validação cruzada, avaliação de modelos
+
+## Abstract
+
+This report documents the Modeling and Evaluation phases of the AASE project – Analysis of Clinical Signs and Episodes, developed within the curricular unit of Machine Learning in Business Systems following the CRISP-DM methodology. Starting from the datasets built in the Data Preparation phase, covering 47 neonatal hospitalisation episodes, models were built and evaluated for the three objectives defined in Business Understanding: grouping patients into physiological profiles, regression of the future desaturation load and classification of the predominant pathology.
+
+Modeling was carried out in two iterations. The first showed that the 80/20 holdout was unstable for this sample size and that classification into six pathologies could not be evaluated. The second adopted repeated cross-validation, nested cross-validation and permutation tests, and reformulated the classification target into clinical groups of pathologies. The results show two interpretable physiological profiles (stable and with recurrent desaturations), a weak but above-chance discrimination between respiratory and non-respiratory disease, and no ability to predict the magnitude of future desaturation better than a baseline model. Oxygenation, in particular minimum SpO₂, is the dominant information across the three objectives. The Evaluation phase concludes that BO1 is largely achieved, BO3 partially and BO2 not achieved, approves three models for the Business Intelligence system of Project 2 and proposes reformulating the severity prediction as a binary triage at 24 hours.
+
+**Keywords:** CRISP-DM, data mining, neonatology, vital signs, clustering, regression, classification, cross-validation, model evaluation
+
+---
+
+## Abreviaturas, siglas e acrónimos
+
+**Tabela 1 - Abreviaturas, siglas e acrónimos**
+
+| Abreviatura / Sigla | Designação |
+| --- | --- |
+| AASE | Análise de Sinais e Episódios Clínicos |
+| AUC | *Area Under the Curve* - área sob a curva ROC |
+| BalAcc | *Balanced Accuracy* - média do recall de cada classe |
+| BI | *Business Intelligence* |
+| BU | *Business Understanding* |
+| CMV | Citomegalovírus |
+| CRISP-DM | *Cross-Industry Standard Process for Data Mining* - metodologia de referência para projetos de prospeção de dados |
+| CS-DM | Critério de Sucesso de Mineração de Dados |
+| CS-N | Critério de Sucesso de Negócio |
+| CSV | *Comma-Separated Values* - formato de ficheiro de dados tabulares separados por delimitadores |
+| CV | *Cross-Validation* - validação cruzada |
+| DBP | Displasia Broncopulmonar |
+| DM | *Data Mining* - prospeção de dados |
+| DMH | Doença das Membranas Hialinas |
+| DP | Desvio-padrão |
+| DU / DP | *Data Understanding* / *Data Preparation* |
+| F1-macro | Média não ponderada das pontuações F1 calculadas individualmente para cada classe |
+| FC | Frequência cardíaca |
+| IP | Índice de perfusão |
+| kNN | *k-Nearest Neighbours* - k vizinhos mais próximos |
+| LOO | *Leave-One-Out* - validação cruzada deixando um episódio de fora |
+| LogReg | Regressão logística |
+| MAE | *Mean Absolute Error* - erro absoluto médio |
+| NMAE | MAE normalizado pela média do alvo |
+| ODM | Objetivo de Mineração de Dados |
+| ON | Objetivo de Negócio |
+| PCA (patologia) | Persistência do Canal Arterial |
+| PR | *Precision-Recall* |
+| R² | Coeficiente de determinação |
+| RF | *Random Forest* - floresta aleatória |
+| RMSE | *Root Mean Squared Error* - raiz do erro quadrático médio |
+| ROC | *Receiver Operating Characteristic* |
+| SpO₂ | Saturação periférica de oxigénio |
+
+## Glossário
+
+**Tabela 2 - Glossário**
+
+| Termo | Definição |
+| --- | --- |
+| Carga de dessaturação futura | Soma dos défices de SpO₂ inferiores a 90% registados a partir das 24 horas após o início da monitorização válida do episódio. Constitui a variável-alvo do modelo de regressão. A unidade corresponde à soma de pontos percentuais de défice por registo. |
+| Fuga de informação (*data leakage*) | Utilização, durante a preparação ou avaliação de um modelo, de informação que não estaria legitimamente disponível no momento em que a previsão deveria ser realizada, podendo produzir resultados excessivamente otimistas. |
+| Kappa de Cohen | Medida de concordância entre a classe prevista e a real que desconta a concordância esperada ao acaso. Vale 0 para um classificador que não acrescenta nada face ao acaso e 1 para concordância perfeita; entre 0,21 e 0,40 considera-se "razoável". |
+| Modelo de referência (*baseline*) | Modelo simples utilizado como termo de comparação para avaliar se um modelo mais complexo acrescenta valor preditivo. |
+| Modelo em duas partes (*hurdle*) | Modelo que separa a previsão em duas etapas: primeiro, se o evento ocorre (parte 1); depois, a sua magnitude quando ocorre (parte 2). |
+| *Nested cross-validation* | Validação cruzada aninhada: um ciclo interno escolhe os hiperparâmetros e um ciclo externo, com dados nunca usados nessa escolha, mede o desempenho. Evita o otimismo de afinar e avaliar nos mesmos dados. |
+| Otimismo de seleção | Sobrestimação do desempenho que resulta de testar muitas configurações e reportar a melhor. |
+| Patologia predominante | Diagnóstico com maior número de dias registados no episódio; em caso de empate, o primeiro por ordem alfabética. |
+| Perfil fisiológico | Conjunto de características derivadas dos sinais vitais de um episódio, utilizado para descrever padrões fisiológicos. |
+| Silhueta | Medida de qualidade de um agrupamento, entre −1 e 1, que compara a proximidade de cada episódio ao seu grupo com a proximidade ao grupo vizinho. |
+| Teste de permutação | Teste de significância que repete a avaliação com a variável-alvo baralhada, para estimar a probabilidade de obter o desempenho observado só por acaso. |
+| Validação cruzada | Procedimento de avaliação em que os dados são divididos repetidamente em conjuntos de treino e de teste, permitindo estimar o desempenho do modelo em observações não utilizadas no respetivo treino. |
+| Zero-inflated | Distribuição com uma proporção de zeros muito superior à esperada pelo restante da distribuição. |
+
+---
+
+## 1. Introdução
+
+### 1.1 CRISP-DM
+
+O CRISP-DM organiza um projeto de prospeção de dados em seis fases iterativas. Este relatório cobre as fases 4 e 5, que se apoiam nos resultados das três fases anteriores, documentadas no relatório de Business Understanding, Data Understanding e Data Preparation.
+
+**Fase 4: Modeling**
+
+Selecionar as técnicas de modelação adequadas a cada objetivo, definir um plano de teste antes de construir os modelos, construí-los com parâmetros justificados e avaliá-los tecnicamente face aos critérios de sucesso de mineração de dados (CS-DM). É frequente regressar à Data Preparation durante esta fase, quando a modelação revela que os dados precisam de outra formulação.
+
+**Fase 5: Evaluation**
+
+Verificar se os resultados respondem às perguntas de negócio originais, face aos critérios de sucesso de negócio (CS-N1 a CS-N4). Inclui a revisão de todo o processo seguido e uma decisão explícita sobre como prosseguir: avançar para o Deployment, repetir uma fase anterior ou iniciar um novo ciclo.
+
+### 1.2 Enquadramento do Projeto
+
+O projeto analisa registos de internamento neonatal de janeiro a abril de 2024: sinais vitais horários (SpO₂, frequência cardíaca, índice de perfusão) e patologias diárias. Após a Data Preparation, os dados correspondem a 47 episódios com sinais vitais válidos, 39 dos quais com patologia registada e 40 elegíveis para a regressão (com registos suficientes nas primeiras 24 horas e depois delas). A Tabela 3 recorda os objetivos e critérios definidos no Business Understanding, que servem de referência a todo este relatório.
+
+**Tabela 3 - Objetivos de negócio, objetivos de mineração de dados, critérios de sucesso e dados de cada objetivo**
+
+| ON | ODM | Critério de sucesso técnico (CS-DM, conservador / ambicioso) | Dados |
+| --- | --- | --- | --- |
+| ON1 - Identificar perfis fisiológicos distintos | ODM1 - Agrupamento | Silhueta > 0,20 / > 0,40 com grupos validados clinicamente | `dataset_final.csv`, 47 episódios |
+| ON2 - Antecipar a severidade do percurso clínico | ODM2 - Regressão da carga de dessaturação futura | MAE ≤ 0,90 × baseline e R² > 0,15 / MAE ≤ 0,75 × baseline e R² > 0,35 | `dataset_regressao_24h.csv`, 40 episódios |
+| ON3 - Apoiar o diagnóstico diferencial | ODM3 - Classificação da patologia predominante | F1-macro > 0,35 e BalAcc > 45% / F1-macro > 0,55 e BalAcc > 60% | `dataset_final.csv`, 39 episódios |
+
+Os critérios de sucesso de negócio são: **CS-N1**, subgrupos clinicamente interpretáveis e distinguíveis; **CS-N2**, estimativa quantitativa da carga de dessaturação futura; **CS-N3**, discriminação entre patologias superior à prevalência histórica; **CS-N4**, resultados em linguagem acessível a profissionais de saúde.
+
+### 1.3 Estrutura
+
+O presente documento está organizado em cinco capítulos e um anexo.
+
+**Capítulo 1 – Introdução:** enquadra as fases de Modeling e Evaluation no CRISP-DM e recorda os objetivos e critérios definidos nas fases anteriores.
+
+**Capítulo 2 – Modeling:** a Secção 2.1 apresenta as técnicas de modelação, os pressupostos verificados nos dados e as técnicas excluídas. A Secção 2.2 descreve o plano de teste e a prevenção de fuga de informação. A Secção 2.3 apresenta os parâmetros, a reformulação do alvo de classificação, os modelos produzidos e a sua descrição. A Secção 2.4 avalia os modelos (ranking, estimativa conservadora, critérios CS-DM, passagem entre iterações e ressalvas). A Secção 2.5 sintetiza esta fase.
+
+**Capítulo 3 – Evaluation:** a Secção 3.1 avalia os resultados face aos critérios de negócio, interpreta-os clinicamente, identifica os modelos aprovados, as outras descobertas e os novos objetivos. A Secção 3.2 revê o processo seguido. A Secção 3.3 apresenta as ações possíveis e a decisão sobre como prosseguir. A Secção 3.4 sintetiza esta fase.
+
+**Capítulo 4 – Conclusão:** reúne os principais resultados das duas fases.
+
+**Capítulo 5 – Próximos Passos:** apresenta as atividades previstas para o Deployment (Projeto 2).
+
+**Anexo A:** resumo dos resultados para a equipa de neonatologia, em linguagem clínica (CS-N4).
+
+---
+
+## 2. Modeling
+
+A fase de Modeling decorreu em **duas iterações**, como prevê o carácter cíclico do CRISP-DM:
+
+- **Iteração 1 (04/11/2026):** aplicou diretamente a formulação do Business Understanding: 6 classes de patologia, divisão holdout 80/20 e 14 a 16 features por episódio. Falhou os critérios CS-DM2 e CS-DM3 e revelou problemas metodológicos de avaliação.
+- **Iteração 2 (22/11/2026):** corrigiu esses problemas com base nos materiais das aulas (*Precision ML Flow*, *Taxonomia da Confiança*, *Guia de Feature Engineering*) e incluiu um **regresso à Data Preparation** para reformular o alvo de classificação.
+
+Salvo indicação em contrário, os resultados apresentados neste capítulo são os da Iteração 2. A passagem entre iterações é documentada na secção 2.4.4.
+
+### 2.1 Selecionar Técnicas de Modelação
+
+#### 2.1.1 Técnicas de Modelação
+
+A seleção partiu do universo de técnicas lecionadas e foi restringida por duas condições do problema: a **dimensão muito reduzida da amostra** (39 a 47 episódios) e a necessidade de **interpretabilidade clínica** (CS-N4). Para cada objetivo foi escolhida uma técnica principal e técnicas de comparação, todas confrontadas com um modelo de referência (*baseline*).
+
+**Tabela 4 - Técnicas de modelação por objetivo de mineração de dados**
+
+| ODM | Técnicas | Justificação |
+| --- | --- | --- |
+| ODM1 - Agrupamento | **k-Means** (principal); **Ward** (confirmação) | O k-Means é o algoritmo previsto no BU. O agrupamento hierárquico de Ward confirma a partição por outro princípio e sem inicialização aleatória. |
+| ODM2 - Regressão | Baseline mediana; OLS; **Ridge** (com `log1p` do alvo); Poisson; Árvore de regressão; Random Forest | O Ridge controla a colinearidade (10 pares de features com \|r\| > 0,8). O Poisson respeita um alvo não negativo. Os modelos de árvore captam relações não lineares. |
+| ODM3 - Classificação | Baseline maioritária; **kNN**; **Árvore de decisão**; Naive Bayes; Regressão logística; **Random Forest** | A árvore produz regras legíveis (CS-N4). O kNN é não paramétrico. O Random Forest é robusto com poucas observações e mede a importância das variáveis. |
+
+#### 2.1.2 Pressupostos de Modelação
+
+Os pressupostos de cada técnica foram verificados nos dados, e não apenas assumidos. A Tabela 5 resume a verificação e a consequência para a modelação.
+
+**Tabela 5 - Pressupostos das técnicas e verificação nos dados**
+
+| Técnica | Pressuposto | Verificação nos dados | Consequência |
+| --- | --- | --- | --- |
+| kNN, k-Means, Ridge, LogReg | Variáveis na mesma escala | DP de 0,23 (perfusão) a 10,9 (FC) | Normalização Z-score ajustada dentro de cada fold |
+| Naive Bayes | Independência condicional e normalidade | `sat_o2_min` e `sat_o2_std` com r = −0,88; `desat_pct` e `sat_o2_std` não normais (Shapiro p < 0,05) | Pressuposto violado; usado só como referência |
+| OLS / Ridge | Linearidade; resíduos aproximadamente normais | Alvo com 70% de zeros e assimetria 5,3 (2,6 após `log1p`) | OLS descartado; Ridge com transformação `log1p` do alvo |
+| Poisson | Média ≈ variância | Média 3,45 vs variância 191 | Sobredispersão; testado mas fora do pressuposto |
+| Stratified K-Fold | Pelo menos K episódios em cada classe | 6 classes: mínimo 1; formulação C: mínimo 7; formulação D: mínimo 14 | Só viável após o agrupamento das patologias (secção 2.3.2) |
+
+#### 2.1.3 Técnicas Excluídas
+
+Algumas técnicas foram excluídas deliberadamente:
+
+- **Redes neuronais (MLP):** teriam mais parâmetros do que episódios e não são interpretáveis.
+- **SMOTE:** criaria doentes sintéticos a partir de 1 ou 2 casos reais. Em vez disso, usou-se `class_weight="balanced"`.
+- **PCA como entrada dos modelos:** perderia a leitura clínica das variáveis. Foi usada apenas para descrever a variância.
+- **SVM e Gradient Boosting:** sem vantagem esperada com esta dimensão de amostra.
+- **OLS como modelo final:** R² = −1,10 em LOO.
+
+### 2.2 Gerar o Plano de Teste
+
+#### 2.2.1 Estratégia de Validação
+
+O plano de teste foi definido por objetivo, de acordo com o tipo de problema e a dimensão de cada conjunto de dados.
+
+**Tabela 6 - Plano de teste por objetivo de mineração de dados**
+
+| ODM | Protocolo de validação | Métrica principal | Teste contra o acaso |
+| --- | --- | --- | --- |
+| ODM1 | Silhueta, Davies-Bouldin e método do cotovelo para k = 2 a 10; validação externa por cruzamento perfil × grupo de patologia | Silhueta | Teste exato de Fisher |
+| ODM2 | **Leave-One-Out** (n = 40); R² calculado sobre as previsões out-of-fold agregadas, conforme definido no Business Understanding (relatório DU/DP, secção 2.3.2) | MAE (+ RMSE, NMAE, R²) | Comparação com a baseline mediana |
+| ODM3 | **Stratified 5-Fold × 10 repetições** (seeds 0 a 9); LOO apenas para a formulação com 6 classes | **Kappa de Cohen** (+ BalAcc, F1-macro, AUC) | Teste de permutação (300 permutações) |
+| Todos | **Nested CV**: ciclo interno 4/5-Fold escolhe os hiperparâmetros; ciclo externo avalia | Igual à principal | — |
+
+#### 2.2.2 Abandono do Holdout 80/20
+
+Na Iteração 1, a avaliação principal usava uma única divisão holdout 80/20. Para medir a fiabilidade desta estratégia, o holdout foi repetido em 500 divisões aleatórias do conjunto de regressão.
+
+O MAE da própria baseline variou entre **0,03 e 12,5** (percentis 5 e 95). Em 45% das divisões ficou abaixo de 1, porque o conjunto de teste não incluía nenhum episódio com carga elevada. O valor em LOO é 3,45. Com cerca de 40 episódios, uma única divisão mede sobretudo a sorte da divisão e não o modelo. Por isso, o holdout foi substituído por LOO e por validação cruzada estratificada repetida (Figura 1).
+
+![Figura 1 - Instabilidade do holdout 80/20](figuras/fig01_holdout_instavel.png)
+
+**Figura 1 - Distribuição do MAE da baseline em 500 divisões holdout 80/20 do conjunto de regressão, face ao valor em LOO**
+
+#### 2.2.3 Prevenção de Fuga de Informação e de Otimismo
+
+Foram aplicadas três salvaguardas:
+
+- **Sem fuga entre treino e teste:** a normalização, a imputação e a transformação `log1p` são ajustadas dentro de cada fold, através de *pipelines* `scikit-learn`.
+- **Sem fuga temporal na regressão:** os preditores usam apenas a janela das primeiras 24 horas e o alvo apenas a janela posterior, o que é verificado por asserções automáticas.
+- **Controlo do otimismo de seleção:** a *nested CV* separa a escolha dos hiperparâmetros da avaliação, e o teste de permutação compara o desempenho com o que se obteria ao acaso.
+
+### 2.3 Construir os Modelos
+
+#### 2.3.1 Definição de Parâmetros
+
+**Tabela 7 - Parâmetros dos modelos selecionados e respetiva justificação**
+
+| Modelo | Parâmetros | Justificação |
+| --- | --- | --- |
+| k-Means | k = 2, `n_init=20`, `random_state=12345` | k escolhido pela silhueta entre 2 e 10; 20 inicializações evitam mínimos locais |
+| Ridge + `log1p` | λ = 10; `TransformedTargetRegressor(log1p, expm1)`; previsões limitadas a ≥ 0 | Colinearidade entre features; assimetria do alvo |
+| Regressão logística (parte 1 do modelo em duas partes) | C = 0,5; `class_weight="balanced"`; 5 features | 12 episódios positivos contra 28 negativos |
+| kNN (formulação C) | k = 5; Z-score | Suaviza o ruído; a classe mais pequena tem 7 episódios |
+| Árvore de decisão (formulação D) | `max_depth=3`; `class_weight="balanced"` | No máximo 8 regras legíveis; limita o sobreajuste |
+| Random Forest (formulação D) | 300 árvores; `max_depth=4`; `class_weight="balanced"` | Importâncias estáveis; profundidade limitada pela dimensão da amostra |
+
+Na Iteração 2, as features foram reduzidas por **critério clínico**, fixado antes de correr os modelos:
+
+- **Agrupamento e classificação (6 features):** `sat_o2_mean`, `sat_o2_min`, `sat_o2_std`, `desat_pct`, `puls_rate_mean`, `perfusion_mean`.
+- **Regressão (5 features, só primeiras 24 horas):** `sat_o2_mean`, `sat_o2_min`, `sat_o2_std`, `carga_desat_janela`, `puls_rate_mean`.
+
+#### 2.3.2 Reformulação do Alvo de Classificação
+
+A Iteração 1 confirmou o risco já identificado no Business Understanding (risco R1) e na Data Preparation (relatório DU/DP, Figura 8): com 6 classes, três delas com 1 ou 2 episódios, o modelo não consegue aprender essas classes nem ser avaliado nelas. No split 80/20, Anemia, DBP e Persistência do Canal Arterial não aparecem no conjunto de teste.
+
+Aplicou-se por isso a contingência prevista no BU: **agrupar as patologias por critério clínico**. Este passo constitui um regresso à fase de Data Preparation.
+
+**Tabela 8 - Formulações do alvo de classificação**
+
+| Formulação | Classes | Episódios por classe |
+| --- | --- | --- |
+| A (original) | 6 patologias | DMH 24 · Icterícia 7 · CMV 4 · Anemia 2 · DBP 1 · PCA 1 |
+| C | 3 grupos | Respiratória (DMH + DBP) 25 · Icterícia 7 · Outras (CMV + Anemia + PCA) 7 |
+| D | 2 grupos | Respiratória 25 · Não respiratória 14 |
+
+O agrupamento tem uma justificação estatística (classes avaliáveis) e outra clínica: os preditores disponíveis (SpO₂, FC, perfusão) só podem plausivelmente distinguir doença respiratória, e a DBP é uma complicação da prematuridade e da DMH. Tem também consequências que são assumidas:
+
+- O ODM3 passa de "prever a patologia" para "**distinguir grupos de patologia**". É uma revisão do objetivo.
+- O agrupamento foi fixado antes de correr a Iteração 2, mas depois de ver a Iteração 1 falhar.
+- A classe "Outras" junta doenças sem relação fisiológica entre si, pelo que o desempenho na formulação C reflete sobretudo a separação Respiratória vs restantes.
+
+#### 2.3.3 Modelos Produzidos
+
+Os modelos selecionados foram treinados com todos os episódios disponíveis e guardados para reutilização no Projeto 2 (BI). Cada modelo tem um ficheiro `.joblib` e um ficheiro `.json` de metadados (features, classes, métricas de validação, versão do `scikit-learn`).
+
+**Tabela 9 - Modelos guardados em `04_modeling/modelos/`**
+
+| Ficheiro | Tarefa | Episódios de treino |
+| --- | --- | --- |
+| `clu_kmeans_k2` | Agrupamento | 47 |
+| `cls_C_knn5` | Classificação, formulação C | 39 |
+| `cls_D_rf` | Classificação, formulação D | 39 |
+| `cls_D_arvore` | Classificação, formulação D (regras) | 39 |
+| `reg_hurdle_parte1_logreg` | Ocorrência de dessaturação futura (parte 1 do modelo em duas partes) | 40 |
+| `reg_ridge_log1p` | Regressão da carga de dessaturação futura (não aprovado) | 40 |
+
+#### 2.3.4 Descrição dos Modelos
+
+**Agrupamento (ODM1).**
+O k-Means com k = 2 separa um **perfil estável** (36 episódios) de um **perfil com dessaturações** (11 episódios). A silhueta por episódio (Figura 2) mostra que, com k = 2, nenhum episódio fica mal encaixado no seu grupo. Com k = 3 ou 4, o grupo estável é partido ao longo de um contínuo de SpO₂ mínima e surgem episódios com silhueta negativa.
+
+![Figura 2 - Silhueta por episódio para k = 2, 3 e 4](figuras/fig02_silhueta_por_k.png)
+
+**Figura 2 - Silhueta de cada episódio para k = 2, 3 e 4 (k-Means, 6 features)**
+
+**Tabela 10 - Perfis fisiológicos obtidos pelo k-Means (centroides)**
+
+| Variável | Perfil estável (n = 36) | Perfil com dessaturações (n = 11) |
+| --- | --- | --- |
+| SpO₂ média (%) | 96,7 | 94,8 |
+| SpO₂ mínima (%) | 92,4 | 87,2 |
+| Variabilidade da SpO₂ (DP) | 1,43 | 2,21 |
+| % de horas com SpO₂ < 90% | 0,04 | 2,52 |
+| FC média (bpm) | 139 | 151 |
+| Perfusão média | 1,21 | 1,18 |
+
+![Figura 3 - Perfis e grupo de patologia](figuras/fig03_perfis_dispersao.png)
+
+**Figura 3 - Episódios por SpO₂ mínima e FC média, com o perfil (cor) e o grupo de patologia (forma)**
+
+**Regressão (ODM2).**
+O Ridge com `log1p` produz previsões quase sempre próximas de zero e não acompanha os episódios com carga elevada; o EP026, com a carga mais alta, é fortemente subestimado (Figura 4, à esquerda). Como resultado complementar, a parte 1 de um modelo em duas partes (*hurdle*) prevê apenas **se** haverá dessaturação futura: a regressão logística obtém AUC 0,64 e a regra simples "SpO₂ mínima nas primeiras 24 horas" obtém AUC 0,75 (Figura 4, à direita). A parte 2 (magnitude entre os 12 casos positivos) não foi construída, por haver demasiado poucos casos.
+
+![Figura 4 - Regressão: real vs previsto e ocorrência de dessaturação futura](figuras/fig04_regressao_loo.png)
+
+**Figura 4 - Regressão em LOO: carga real vs prevista (esquerda) e curvas ROC da ocorrência de dessaturação futura (direita)**
+
+**Classificação (ODM3).**
+A árvore de decisão da formulação D, treinada com os 39 episódios, produz as regras da Tabela 11. A raiz, `SpO₂ mínima ≤ 93,98%`, é a mesma em 74% dos folds; os ramos de FC e perfusão abaixo dela não são estáveis.
+
+**Tabela 11 - Regras da árvore de decisão (formulação D; precisão *in-sample*)**
+
+| # | Regra | Classe prevista | Episódios | Precisão |
+| --- | --- | --- | --- | --- |
+| R1 | SpO₂ mín. ≤ 93,98 E FC > 143,2 E FC ≤ 161,9 | Respiratória | 14 | 100% |
+| R2 | SpO₂ mín. ≤ 93,98 E FC ≤ 143,2 E perfusão > 1,10 | Não respiratória | 11 | 55% |
+| R3 | SpO₂ mín. > 93,98 E perfusão ≤ 1,26 | Não respiratória | 7 | 100% |
+| R4 | SpO₂ mín. ≤ 93,98 E FC ≤ 143,2 E perfusão ≤ 1,10 | Respiratória | 5 | 100% |
+| R5 | SpO₂ mín. ≤ 93,98 E FC > 161,9 | Não respiratória | 1 | 100% |
+| R6 | SpO₂ mín. > 93,98 E perfusão > 1,26 | Respiratória | 1 | 100% |
+
+![Figura 5 - Cobertura e precisão das regras da árvore](figuras/fig05_regras_arvore.png)
+
+**Figura 5 - Cobertura (% de episódios) e precisão *in-sample* de cada regra da árvore de decisão (formulação D)**
+
+A importância das variáveis no Random Forest confirma o mesmo padrão: `sat_o2_min` 0,22 · `sat_o2_std` 0,21 · `puls_rate_mean` 0,20 · `sat_o2_mean` 0,16 · `perfusion_mean` 0,13 · `desat_pct` 0,08.
+
+**Padrão transversal:** a **oxigenação** (SpO₂ mínima e variabilidade da SpO₂) é a informação dominante nos três objetivos.
+
+### 2.4 Avaliar os Modelos
+
+#### 2.4.1 Ranking dos Modelos
+
+A Figura 6 apresenta o ranking de todos os modelos testados em cada objetivo, pela respetiva métrica principal. As Tabelas 12 a 14 resumem os primeiros lugares.
+
+![Figura 6 - Ranking dos modelos por objetivo](figuras/fig06_ranking_modelos.png)
+
+**Figura 6 - Ranking dos modelos por objetivo de mineração de dados: silhueta (ODM1), MAE em LOO (ODM2) e Kappa de Cohen (ODM3), com os limiares CS-DM**
+
+**Tabela 12 - Ranking do agrupamento (ODM1), 6 features**
+
+| # | Modelo | Silhueta |
+| --- | --- | --- |
+| 1 | k-Means k = 2 | **0,355** |
+| 2 | Ward k = 2 | 0,353 |
+| 3 | k-Means k = 4 | 0,244 |
+| 4 | k-Means k = 3 | 0,240 |
+
+**Tabela 13 - Ranking da regressão (ODM2), MAE em LOO**
+
+| # | Modelo | MAE | R² |
+| --- | --- | --- | --- |
+| 1 | **Baseline (mediana = 0)** | **3,452** | −0,062 |
+| 2 | Ridge + `log1p` (16 features) | 3,751 | −0,035 |
+| 3 | Ridge + `log1p` (5 features) | 3,790 | −0,041 |
+| 4 | Random Forest + `log1p` (5 features) | 3,846 | −0,052 |
+| … | Ridge sem `log1p` (16 features) | 6,104 | −0,062 |
+
+**Tabela 14 - Ranking da classificação (ODM3), Kappa em Stratified 5-Fold × 10, 6 features**
+
+| # | Formulação C (3 classes) | Kappa | # | Formulação D (2 classes) | Kappa | AUC |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | **kNN k = 5** | **+0,261** | 1 | **Random Forest** | **+0,303** | 0,639 |
+| 2 | Random Forest | +0,162 | 2 | kNN k = 5 | +0,268 | 0,654 |
+| 3 | Árvore d = 3 | +0,112 | 3 | Árvore d = 3 | +0,260 | 0,678 |
+| — | Baseline maioritária | 0,000 | — | Baseline maioritária | 0,000 | 0,500 |
+
+Na formulação A (6 classes), nenhum modelo ultrapassou Kappa 0,20.
+
+As matrizes de confusão (Figura 7) mostram onde os classificadores erram: na formulação D, cerca de 6 em cada 14 episódios não respiratórios são classificados como respiratórios. As curvas ROC, Precision-Recall e de ganho cumulativo da formulação D (Figura 8) ficam acima do acaso, mas com margem modesta.
+
+![Figura 7 - Matrizes de confusão](figuras/fig07_matrizes_confusao.png)
+
+**Figura 7 - Matrizes de confusão dos três classificadores candidatos (Stratified 5-Fold, seed 0), com o valor p do teste de permutação**
+
+![Figura 8 - Curvas ROC, Precision-Recall e ganho cumulativo](figuras/fig08_roc_pr_ganho.png)
+
+**Figura 8 - Curvas ROC, Precision-Recall e ganho cumulativo da formulação D (out-of-fold, 10 repetições)**
+
+#### 2.4.2 Estimativa Conservadora: Nested CV e Teste de Permutação
+
+Os valores das Tabelas 12 a 14 usam hiperparâmetros fixados à partida. Como foram testadas dezenas de configurações, esses valores são **otimistas**. A *nested CV* dá a estimativa conservadora (Figura 9): os Kappa descem para **0,19** (C-kNN), **0,20** (D-kNN), **0,15** (D-RF) e **0,14** (D-Árvore). Na regressão, a *nested CV* escolhe a regularização máxima (λ entre 100 e 1000), o que confirma que não há sinal aproveitável para a magnitude.
+
+O teste de permutação dá p = 0,040 para C-kNN, p = 0,123 para D-RF e p = 0,286 para D-Árvore. Só o primeiro é significativo a 5%, e nenhum o é após correção de Bonferroni para três comparações (limiar 0,017).
+
+![Figura 9 - Kappa com hiperparâmetros fixos vs nested CV](figuras/fig09_nested_cv.png)
+
+**Figura 9 - Kappa de Cohen com hiperparâmetros fixos a priori vs nested CV, formulações C e D**
+
+#### 2.4.3 Avaliação face aos Critérios de Sucesso de Mineração de Dados
+
+**Tabela 15 - Avaliação dos modelos face aos critérios CS-DM**
+
+| Critério | Limiar | Resultado | Veredicto |
+| --- | --- | --- | --- |
+| CS-DM1 conservador | Silhueta > 0,20 | 0,355 | ✅ Atingido |
+| CS-DM1 ambicioso | Silhueta > 0,40 e grupos validados clinicamente | 0,355; associação a patologia só como tendência (Fisher p = 0,12) | ❌ |
+| CS-DM2 conservador | MAE ≤ 3,107 e R² > 0,15 | MAE 3,75; R² −0,04 | ❌ |
+| CS-DM2 ambicioso | MAE ≤ 2,589 e R² > 0,35 | — | ❌ |
+| CS-DM3 conservador (original) | F1-macro > 0,35 e BalAcc > 45% | C: 0,50 / 49% · D: 0,65 / 65% | ✅ Com a formulação revista (secção 2.3.2) |
+| CS-DM3 ambicioso (original) | F1-macro > 0,55 e BalAcc > 60% | D: 0,65 / 65% | ✅ Nominal, mas não significativo e pouco informativo com 2 classes |
+| CS-DM3 revisto | Kappa > 0,20 (conservador) / > 0,40 (ambicioso) | 0,26–0,30 com hiperparâmetros fixos; 0,15–0,20 em nested CV | No limite do conservador; ambicioso ❌ |
+
+**Revisão do CS-DM3.** Os critérios originais foram definidos para 6 classes com F1-macro e BalAcc. Com 2 classes, um classificador ao acaso com pesos balanceados já obtém F1-macro ≈ 0,49, pelo que o "ambicioso atingido" da formulação D não significa bom desempenho. Acrescentou-se por isso o Kappa como critério revisto. Como esta revisão foi feita depois de ver os resultados, os dois veredictos são sempre apresentados lado a lado.
+
+#### 2.4.4 Parâmetros Revistos: da Iteração 1 à Iteração 2
+
+**Tabela 16 - Alterações introduzidas na Iteração 2 (*revised parameter settings*)**
+
+| Aspeto | Iteração 1 | Iteração 2 | Motivo |
+| --- | --- | --- | --- |
+| Alvo do ODM3 | 6 patologias | Grupos clínicos C (3) e D (2) | Classes com 1 ou 2 episódios não são avaliáveis |
+| Validação | Holdout 80/20 + LOO | Stratified 5-Fold × 10 / LOO + permutação + nested CV | Variância do holdout (secção 2.2.2) |
+| Métricas | Accuracy, F1, MAE, RMSE, R² | + Kappa, BalAcc, AUC, Recall, NMAE | A accuracy é enganadora com classes desequilibradas |
+| Features | 14 (classificação) / 16 (regressão) | 6 / 5 escolhidas por critério clínico | Demasiadas features para cerca de 40 episódios |
+| Alvo do ODM2 | Em bruto | Transformação `log1p` | Assimetria 5,3 → 2,6 |
+| Algoritmos | kNN k = 3, Árvore, Naive Bayes · OLS, Ridge · k-Means k = 2 a 5 | + Random Forest, LogReg · + Poisson, Árvore, Random Forest · k = 2 a 10 e Ward | Cobrir as alternativas das aulas e o intervalo de k do BU |
+
+Os resultados do holdout da Iteração 1 não devem ser citados: o kNN k = 3 obteve Accuracy 0,86 e F1 0,64 nos 7 episódios de teste, mas 0,56 e 0,15 em LOO; na regressão, o MAE da baseline foi 0,57 no teste e 3,45 em LOO.
+
+#### 2.4.5 Ressalvas aos Resultados
+
+As ressalvas seguintes condicionam a interpretação de **todos** os números deste capítulo:
+
+- **Dimensão da amostra:** 47 episódios no agrupamento, 40 na regressão (12 com alvo > 0) e 39 na classificação, de um só serviço e de quatro meses. O DP do Kappa entre repetições é 0,07 a 0,11, pelo que diferenças de 0,02 a 0,05 entre modelos não são distinguíveis. Não há conjunto de teste externo nem validação temporal.
+- **Alvo de regressão dominado por um episódio:** o EP026 concentra cerca de 62% da carga total; sem ele, o MAE da baseline passa de 3,45 para 1,35. O erro clinicamente perigoso, subestimar um doente com carga elevada, é precisamente o que nenhum modelo evita.
+- **Alvo de regressão dependente da duração:** a carga acumulada cresce com o número de registos observados (Spearman ρ = 0,46, p = 0,003), misturando gravidade com tempo de monitorização.
+- **Preditores da classificação calculados sobre o episódio completo:** como já assumido na Data Preparation (relatório DU/DP, secção 4.5.3), a classificação e o agrupamento são análises de associação retrospetiva, não ferramentas de diagnóstico precoce.
+- **Otimismo de seleção:** as features clínicas, o agrupamento das patologias e o Kappa foram definidos depois de ver a Iteração 1. A *nested CV* e o teste de permutação mitigam este efeito, mas não o eliminam.
+- **Instabilidade das regras:** a precisão *in-sample* da árvore (87%) contrasta com a BalAcc out-of-fold (64%). As regras servem para explicar o modelo, não como protocolo clínico.
+- **Sem limiar de decisão nem custos:** os classificadores usam o limiar 0,5 com pesos balanceados; o recall da classe não respiratória varia entre 0,41 e 0,65, conforme o modelo.
+- **Sem validação por especialista:** não houve neonatologista disponível para rever os perfis e as regras.
+
+### 2.5 Síntese da Fase de Modeling
+
+A fase de Modeling produziu e avaliou modelos para os três objetivos, em duas iterações. A Iteração 2 corrigiu a avaliação da Iteração 1 e reformulou o alvo de classificação. Os principais resultados são:
+
+- **Agrupamento:** dois perfis fisiológicos interpretáveis (estável e com dessaturações), com silhueta 0,355, confirmados pelo método de Ward. Cumpre o CS-DM1 conservador.
+- **Regressão:** nenhum modelo bate a baseline "prever zero" (MAE 3,75 vs 3,45). Não cumpre o CS-DM2. A ocorrência de dessaturação futura tem sinal modesto (AUC 0,64 a 0,75).
+- **Classificação:** com as patologias agrupadas, há discriminação acima do acaso, mas fraca (Kappa 0,26 a 0,30; 0,15 a 0,20 em *nested CV*). Na formulação com 6 classes não há discriminação útil.
+- **Padrão transversal:** a oxigenação (SpO₂ mínima e variabilidade) é a informação dominante.
+
+Os seis modelos selecionados estão guardados com metadados em `04_modeling/modelos/` e são todos reprodutíveis (seeds fixas, versões em `requirements.txt`, 30 testes automáticos).
+
+---
+
+## 3. Evaluation
+
+A fase de Evaluation distingue-se da avaliação técnica da secção 2.4: aqui avaliam-se os **resultados do projeto face aos objetivos de negócio** (ON1 a ON3) e aos **critérios de sucesso de negócio** (CS-N1 a CS-N4), revê-se todo o processo seguido e decide-se como prosseguir. Segundo o CRISP-DM, os resultados incluem os modelos e também as descobertas (*findings*) que não são modelos.
+
+### 3.1 Avaliar os Resultados
+
+#### 3.1.1 Avaliação face aos Critérios de Sucesso de Negócio
+
+A Figura 10 resume a posição de cada objetivo face aos critérios técnicos e à baseline, e a Tabela 17 traduz esses resultados em critérios de negócio.
+
+![Figura 10 - Resultados face aos critérios de sucesso técnicos](figuras/fig10_criterios_sucesso.png)
+
+**Figura 10 - Métrica principal de cada objetivo face à baseline e aos limiares CS-DM; na classificação, Kappa com hiperparâmetros fixos e em nested CV, com o valor p do teste de permutação**
+
+**Tabela 17 - Avaliação dos resultados face aos critérios de sucesso de negócio**
+
+| Objetivo | Critério de negócio | Evidência | Veredicto |
+| --- | --- | --- | --- |
+| **ON1** - perfis fisiológicos distintos | **CS-N1:** subgrupos interpretáveis e distinguíveis, com significado assistencial viável | Dois perfis (silhueta 0,355; Ward 0,353). Perfil com dessaturações: SpO₂ mínima 87,2% vs 92,4%, FC 151 vs 139 bpm. 89% dos seus episódios com patologia são respiratórios, contra 57% no perfil estável (Fisher p = 0,12) | **Atingido em grande parte.** Os perfis são interpretáveis e distinguíveis. Falta a validação por um clínico; a associação a risco não é demonstrada, como o próprio CS-N1 prevê |
+| **ON2** - antecipar a severidade | **CS-N2:** estimativa quantitativa da carga de dessaturação futura | Nenhum modelo bate a baseline (MAE 3,75 vs 3,45 em LOO; R² −0,04). Alvo com 70% de zeros e dominado pelo EP026 | **Não atingido.** Resultado complementar: a **ocorrência** de dessaturação futura tem sinal modesto (AUC 0,64; Kappa 0,28) e a SpO₂ mínima das primeiras 24 horas tem AUC 0,75 (exploratório) |
+| **ON3** - apoiar o diagnóstico diferencial | **CS-N3:** discriminação acima da prevalência histórica | 6 patologias: não avaliável. Formulação C: Kappa 0,26 (nested 0,19), BalAcc 0,49 vs 0,33 da baseline, permutação p = 0,04. Formulação D: Kappa 0,30 (nested 0,15), AUC 0,64, p = 0,12 | **Parcialmente atingido**, e só com patologias agrupadas: há discriminação acima da prevalência, mas fraca |
+| Transversal | **CS-N4:** linguagem acessível a profissionais de saúde | Resumo para a equipa clínica (Anexo A) | **Atingido**, com confirmação por um profissional de saúde pendente |
+
+#### 3.1.2 Interpretação Clínica dos Resultados
+
+**ON1 - Perfis fisiológicos.**
+Com os sinais vitais que o serviço já recolhe, é possível distinguir um grupo de recém-nascidos que **dessatura de forma recorrente**, cerca de 1 em cada 4 episódios. As variáveis que mais separam os dois perfis são a SpO₂ mínima, a percentagem de horas em dessaturação e a variabilidade da SpO₂; a perfusão quase não contribui (Figura 11). É uma etiqueta descritiva útil para vigilância, mas **não** uma escala de risco: sem outcomes clínicos (eventos adversos, ventilação, mortalidade), não se sabe se este grupo tem pior evolução.
+
+![Figura 11 - O que distingue os dois perfis](figuras/fig11_perfis_centroides.png)
+
+**Figura 11 - Diferença entre os centroides do perfil com dessaturações e do perfil estável, em desvios-padrão da amostra, com os valores de cada perfil**
+
+**ON2 - Severidade futura.**
+Com 24 horas de monitorização **não se consegue estimar quanto** um recém-nascido vai dessaturar depois. A Figura 12 explica porquê: 70% dos episódios não voltam a dessaturar, um único episódio (EP026) concentra 62% da carga total, e a carga acumulada depende do tempo de monitorização. Consegue-se, com fiabilidade modesta, estimar **se** é provável que o recém-nascido volte a dessaturar. O melhor indicador é simples: a SpO₂ mínima nas primeiras 24 horas (Figura 13). Neste conjunto, o ponto de corte de 92,3% teria sensibilidade de 83% e especificidade de 68%; como foi escolhido nos mesmos dados, este valor é descritivo e terá de ser validado com dados novos.
+
+![Figura 12 - Características do alvo de regressão](figuras/fig12_alvo_regressao.png)
+
+**Figura 12 - Carga de dessaturação futura por episódio (esquerda) e relação com o número de registos observados após as 24 horas (direita)**
+
+![Figura 13 - Triagem às 24 horas pela SpO₂ mínima](figuras/fig13_triagem_24h.png)
+
+**Figura 13 - Curva ROC da SpO₂ mínima nas primeiras 24 horas como indicador de dessaturação futura, com o ponto de corte de maior índice de Youden**
+
+**ON3 - Diagnóstico diferencial.**
+O perfil fisiológico global de um episódio é **compatível** com doença respiratória vs não respiratória, mas o modelo erra em cerca de 1 de cada 3 episódios. Não distingue patologias específicas: icterícia, CMV e anemia não têm assinatura própria em SpO₂, FC ou perfusão. Como já previsto no BU, trata-se de uma associação **retrospetiva**, não de um diagnóstico precoce.
+
+#### 3.1.3 Comparação com o Conhecimento Existente
+
+**Tabela 18 - Resultados: confirmação do conhecimento clínico ou novidade**
+
+| Resultado | Confirmação ou novidade |
+| --- | --- |
+| SpO₂ baixa e variável associada a doença respiratória (DMH, DBP) | **Confirmação.** É o esperado clinicamente, porque a DMH compromete as trocas gasosas. Dá credibilidade aos modelos, mas não acrescenta conhecimento clínico |
+| FC mais elevada no perfil com dessaturações (151 vs 139 bpm) | **Confirmação plausível:** taquicardia compensatória em hipoxemia |
+| Quem dessatura nas primeiras 24 horas tende a voltar a dessaturar | **Confirmação** da prática clínica. O contributo do projeto é **quantificar** que este indicador simples (AUC 0,75) supera modelos multivariáveis com esta dimensão de amostra |
+| Os sinais vitais agregados não distinguem icterícia, CMV ou anemia | **Confirmação negativa:** estas patologias não têm uma assinatura esperada em SpO₂ ou FC |
+| A carga de dessaturação acumulada depende do tempo de monitorização (ρ = 0,46) | **Novo para o projeto** (metodológico): o indicador definido no BU mistura gravidade com duração da observação |
+| A estrutura dos dados é essencialmente binária (dessatura / não dessatura) | **Novo para o projeto:** com estes sinais não há mais do que uma fronteira clara entre doentes |
+
+#### 3.1.4 Declaração Final
+
+**Tabela 19 - Cumprimento dos objetivos iniciais do projeto**
+
+| Objetivo | Posição no ranking | O projeto cumpre o objetivo inicial? |
+| --- | --- | --- |
+| ON1 | 1.º | **Sim, com reservas:** perfis identificados, interpretáveis e estáveis entre algoritmos; validação clínica pendente |
+| ON3 | 2.º | **Parcialmente:** discriminação acima da prevalência apenas entre grupos de patologias, não entre patologias; sinal fraco |
+| ON2 | 3.º | **Não**, na formulação original (magnitude). Há um resultado parcial que sugere reformular o objetivo (secção 3.1.7) |
+
+Em resumo, os sinais vitais agregados de um internamento neonatal contêm **algum** sinal clínico, relacionado com a oxigenação, suficiente para descrever perfis e associá-los modestamente a doença respiratória. **Não** são suficientes, com 39 a 47 episódios, para previsões quantitativas ou diagnósticos específicos.
+
+#### 3.1.5 Modelos Aprovados
+
+**Tabela 20 - Modelos aprovados e respetivo uso**
+
+| Modelo | Ficheiro | Estatuto | Uso aprovado | Justificação |
+| --- | --- | --- | --- | --- |
+| k-Means k = 2, 6 features | `clu_kmeans_k2` | ✅ Aprovado (exploratório) | Etiqueta descritiva de perfil fisiológico por episódio | Cumpre o CS-DM1 conservador e o CS-N1 na parte que depende dos dados; confirmado pelo Ward |
+| kNN k = 5, formulação C | `cls_C_knn5` | ✅ Aprovado (apoio retrospetivo) | Grupo de patologia compatível com o perfil, com aviso de incerteza | Único resultado com p < 0,05 e Kappa > 0,20 |
+| Random Forest, formulação D | `cls_D_rf` | ✅ Aprovado (apoio retrospetivo) | Probabilidade de perfil respiratório; importância das variáveis | Leitura clínica mais direta; AUC 0,64; apresentado sempre com a ressalva p = 0,12 |
+| Árvore d = 3, formulação D | `cls_D_arvore` | 🟡 Só como explicação | Mostrar a regra da raiz (SpO₂ mínima ≤ 94%) | Ramos abaixo da raiz instáveis |
+| Regressão logística (parte 1) | `reg_hurdle_parte1_logreg` | 🟡 Candidato | Indicador experimental de risco de dessaturação após 24 horas | Sinal modesto (AUC 0,64); não responde ao CS-N2 tal como formulado |
+| Regra "SpO₂ mínima nas 24 horas" | — | 🟡 Hipótese a validar | Idem | AUC 0,75, mas encontrada depois de ver os dados |
+| Ridge + `log1p` | `reg_ridge_log1p` | ❌ Não aprovado | — | Não bate a baseline |
+
+![Figura 14 - Modelos aprovados para o deployment](figuras/fig14_modelos_aprovados.png)
+
+**Figura 14 - Modelos aprovados para o deployment no Projeto 2, com a métrica de validação, o estatuto e o uso previsto no BI**
+
+Todos os modelos aprovados ficam sujeitos a quatro condições:
+
+1. Uso **exploratório e retrospetivo**, nunca como decisão clínica automática.
+2. Apresentação sempre acompanhada da incerteza (Kappa em *nested CV* 0,15 a 0,20; 39 a 47 episódios).
+3. Reconstrução com uma janela inicial antes de qualquer uso prospetivo.
+4. Revalidação com dados de outra época antes de qualquer generalização.
+
+#### 3.1.6 Outras Descobertas
+
+**Tabela 21 - Descobertas do projeto que não são modelos (*findings*)**
+
+| # | Descoberta | Impacto |
+| --- | --- | --- |
+| F1 | Alvo de regressão zero-inflated: 28 de 40 episódios (70%) sem dessaturação futura | Explica a dificuldade em bater "prever zero" e sugere uma formulação binária |
+| F2 | O EP026 concentra 62% da carga futura; sem ele, o MAE da baseline passa de 3,45 para 1,35 | O RMSE (cerca de 14) é quase só o erro nesse episódio |
+| F3 | O alvo depende da cobertura de registos (Spearman ρ = 0,46, p = 0,003) | Propor um indicador normalizado por hora monitorizada |
+| F4 | Reconciliação de identificadores: 58 IDs brutos → 47 episódios; 8 sem patologia → 39 na classificação; 7 sem cobertura suficiente → 40 na regressão | Confirma o risco de integração identificado no BU e reduz a amostra |
+| F5 | Empate na patologia predominante do EP001, resolvido como DBP após corrigir o mapeamento de nomes | A harmonização de nomes teve impacto real num rótulo |
+| F6 | Holdout 80/20 instável: MAE da baseline entre 0,03 e 12,5 em 500 divisões | Justificou LOO e validação cruzada estratificada repetida |
+| F7 | F1-macro ≈ 0,49 ao acaso num problema binário balanceado | Os critérios com F1 são pouco informativos com 2 classes; o Kappa é a métrica adequada |
+| F8 | A oxigenação é a informação dominante nos três objetivos; a perfusão quase não contribui | Orienta os indicadores do BI no Projeto 2 |
+| F9 | Três das 6 patologias com 1 ou 2 episódios | Classificação a 6 classes não avaliável; o agrupamento já estava previsto como contingência no BU |
+
+#### 3.1.7 Novos Objetivos de Negócio
+
+A avaliação fez surgir três objetivos que respondem melhor às necessidades do serviço do que as formulações originais:
+
+1. **Triagem de risco de dessaturação às 24 horas** ("vai voltar a dessaturar?"), em vez da magnitude. Há sinal (AUC 0,64 a 0,75) e é mais útil para priorizar a vigilância.
+2. **Indicador de carga normalizado** (carga por hora monitorizada), para separar gravidade de duração da observação.
+3. **Perfil respiratório vs não respiratório** como leitura de apoio, em vez da patologia específica.
+
+Para futuros projetos de prospeção de dados, recomenda-se:
+
+- mais episódios (várias épocas ou vários serviços);
+- outcomes clínicos (eventos adversos, ventilação, mortalidade, *length of stay*) para transformar perfis em categorias de risco;
+- dados de contexto hoje ausentes (idade gestacional, peso ao nascer, FiO₂ e suporte ventilatório);
+- features temporais intra-episódio (tendências, tempo até à primeira dessaturação);
+- validação temporal (treinar num período e testar no seguinte);
+- validação por um neonatologista e definição dos custos dos erros, para escolher limiares de decisão.
+
+### 3.2 Rever o Processo
+
+#### 3.2.1 Visão Geral do Processo Seguido
+
+O projeto seguiu a sequência BU → DU → DP → Modeling, com uma iteração explícita entre Modeling e Data Preparation:
+
+1. **Business Understanding** (setembro–outubro): objetivos, critérios de sucesso e riscos.
+2. **Data Understanding:** análise exploratória completa, qualidade e cobertura cruzada dos dados.
+3. **Data Preparation:** `dataset_final.csv` (47 episódios) e `dataset_regressao_24h.csv` (40 episódios).
+4. **Modeling - Iteração 1** (04/11): 6 classes, holdout 80/20 e 14 a 16 features; falha os CS-DM2 e CS-DM3.
+5. **Análise crítica** com os materiais das aulas.
+6. **Regresso à Data Preparation:** agrupamento clínico das patologias (formulações C e D).
+7. **Modeling - Iteração 2** (22/11): validação cruzada repetida, *nested CV*, permutação, features clínicas e modelos guardados.
+8. **Evaluation** (este capítulo) → Projeto 2 (BI).
+
+O regresso da Modeling à Data Preparation é uma iteração prevista pelo CRISP-DM e não um desvio.
+
+#### 3.2.2 Revisão Fase a Fase
+
+**Tabela 22 - Revisão do processo por fase**
+
+| Fase | Era necessária? | Foi bem executada? | Como podia ter sido melhor? |
+| --- | --- | --- | --- |
+| Business Understanding | Sim | Sim, no essencial. Os riscos de patologias raras (agregar) e de amostra pequena (validação cruzada) foram corretamente antecipados | O ON2 diverge do objetivo do enunciado (*length of stay*), sem avaliar o impacto na competição. O CS-DM3 foi escrito para 6 classes e devia incluir o Kappa desde o início. O plano não previa testes contra o acaso |
+| Data Understanding | Sim | Sim: análise exploratória completa, qualidade, cobertura cruzada e co-variação | O alerta "3 das 6 patologias têm 1 ou 2 episódios" devia ter acionado logo a contingência do BU. Não se analisou a dependência entre a carga de dessaturação e a duração da monitorização |
+| Data Preparation | Sim | Sim: normalização de identificadores, limpeza por limiares clínicos, separação temporal verificada e testes automáticos | O EP001 foi corrigido tarde. O agrupamento de patologias só foi feito na Fase 4. O alvo de regressão não foi normalizado pela cobertura |
+| Modeling | Sim | Iteração 1: **não** (holdout instável, métricas insuficientes, demasiadas features). Iteração 2: **sim** (pipelines por fold, validação repetida, *nested CV*, permutação, ROC/PR, modelos com metadados, seeds fixas) | O protocolo da Iteração 2 devia ter sido o da Iteração 1. Faltam a estabilidade dos clusters por bootstrap, a correção para comparações múltiplas e um limiar de decisão com custos |
+| Evaluation | Sim | Sim, com as limitações indicadas | Sem clínico validador, a avaliação face ao CS-N1 e ao CS-N4 fica incompleta |
+
+#### 3.2.3 Garantia de Qualidade
+
+**Tabela 23 - Questões transversais de garantia de qualidade**
+
+| Questão | Resposta |
+| --- | --- |
+| Usaram-se apenas atributos disponíveis no momento da previsão? | **Regressão: sim**, só a janela das primeiras 24 horas, verificado por asserções. **Classificação e agrupamento: não**, usam o episódio completo. É coerente com o ON3 retrospetivo, mas impede o uso prospetivo |
+| Os dados foram tratados corretamente? | Sim: normalização, imputação e `log1p` ajustados dentro de cada fold, sem fuga entre treino e teste |
+| Os modelos foram bem construídos? | Sim na Iteração 2: pipelines por fold, seeds e versões fixas, modelos e metadados guardados, 30 testes automáticos |
+| Há otimismo de seleção? | Sim: muitas configurações testadas e decisões tomadas depois da Iteração 1. Mitigado com *nested CV* e teste de permutação; após correção de Bonferroni nenhum resultado é significativo |
+| Houve passos enganadores? | Sim, todos corrigidos: o holdout da Iteração 1 (Accuracy 0,86 em 7 episódios), um coeficiente de Spearman calculado sem tratar empates (0,34 → 0,46) e um texto que afirmava que a *nested CV* confirmava os hiperparâmetros |
+| Os resultados são reprodutíveis? | Sim (secção 3.2.5) |
+
+#### 3.2.4 Atividades em Falta e Atividades a Repetir
+
+**Tabela 24 - Atividades em falta**
+
+| # | Atividade | Fase | Prioridade |
+| --- | --- | --- | --- |
+| M1 | Validação dos perfis e das regras por um neonatologista | Evaluation | Alta (CS-N1, CS-N4) |
+| M2 | Decisão e execução da submissão na competição Kaggle | Modeling / Evaluation | Alta |
+| M3 | Estabilidade dos clusters por bootstrap | Modeling | Média |
+| M4 | Alvo de regressão normalizado pela cobertura (carga por hora) | Data Preparation / Modeling | Média |
+| M5 | Limiar de decisão com custos clínicos dos erros | Modeling / Evaluation | Média |
+| M6 | Classificação com features de uma janela inicial (uso prospetivo) | Data Preparation / Modeling | Baixa (fora do ON3 retrospetivo) |
+
+As atividades a repetir são duas:
+
+- reportar sempre o CS-DM3 pelos limiares originais **e** pelos revistos;
+- re-executar todos os notebooks e testes imediatamente antes da entrega, confirmando que os números do relatório coincidem com os dos notebooks.
+
+#### 3.2.5 Reprodutibilidade
+
+Em 02/12/2026, todo o pipeline foi re-executado do zero num ambiente limpo (`.venv` com as versões de `requirements.txt`):
+
+- **Data Understanding e Data Preparation:** os datasets gerados são idênticos byte a byte aos usados na modelação.
+- **Modeling:** os outputs dos quatro notebooks são idênticos aos reportados; nos metadados dos modelos muda apenas a data.
+- **Testes automáticos:** os 30 testes passam.
+
+A re-execução revelou dois notebooks com outputs desatualizados, ambos corrigidos: um ainda mostrava o EP001 com a classificação antiga e outro tinha uma secção sem output.
+
+### 3.3 Determinar os Próximos Passos
+
+#### 3.3.1 Ações Possíveis
+
+**Tabela 25 - Ações possíveis, com vantagens e desvantagens**
+
+| # | Ação | Vantagens | Desvantagens |
+| --- | --- | --- | --- |
+| A | Avançar para o deployment (Projeto 2) com os modelos aprovados | Cumpre o enunciado (pelo menos um modelo no BI); perfis e leitura respiratória interpretáveis num dashboard | Desempenho modesto; exige avisos claros de uso exploratório |
+| B | Nova iteração de modelação com features temporais intra-episódio | Pode melhorar o ON2 e o ON3 | Pouco tempo até à entrega; aumenta o otimismo de seleção com 39 a 40 episódios |
+| C | Reformular o ON2 como triagem binária | Há sinal (AUC 0,64 a 0,75); clinicamente mais útil | Altera um objetivo já entregue; a regra da SpO₂ mínima foi encontrada depois de ver os dados |
+| D | Novo projeto com mais episódios e outcomes clínicos | Resolve a limitação estrutural | Fora do âmbito e do calendário |
+| E | Submissão na competição Kaggle com modelos de *length of stay* e de patologia | Parte da nota depende do ranking | Objetivos diferentes dos do BU; a classificação a 6 classes já se mostrou inviável |
+
+#### 3.3.2 Potencial de Deployment
+
+**Tabela 26 - Resultados a integrar no BI do Projeto 2**
+
+| Resultado | Vai para o BI? | Aviso a apresentar |
+| --- | --- | --- |
+| Perfil fisiológico (`clu_kmeans_k2`) | Sim | "Perfil descritivo; não é uma escala de risco" |
+| Grupo de patologia compatível (`cls_C_knn5` / `cls_D_rf`) | Sim, como leitura de apoio | "Associação retrospetiva; erra em cerca de 1 em cada 3 episódios" |
+| Regra da raiz da árvore (SpO₂ mínima ≤ 94%) | Sim, como explicação | "Não é um protocolo clínico" |
+| Risco de dessaturação futura (parte 1 / SpO₂ mínima nas 24 horas) | Opcional, marcado como experimental | "Hipótese a validar prospetivamente" |
+| Regressão da magnitude (`reg_ridge_log1p`) | Não | — |
+
+#### 3.3.3 Decisão
+
+A decisão é **avançar para o deployment (A), recomendar a reformulação do ON2 (C) e tratar a competição Kaggle (E) como exercício separado**:
+
+1. **A - Avançar para o Projeto 2** com os modelos aprovados na secção 3.1.5. Cumprem o mínimo de negócio no ON1 e, parcialmente, no ON3, e o enunciado exige pelo menos um modelo no BI.
+2. **C - Recomendar** a reformulação do ON2 como triagem binária, sem reescrever o BU entregue. Fica como novo objetivo de negócio e, se houver tempo, como indicador experimental no BI.
+3. **E - Competição Kaggle:** **[A COMPLETAR pelo grupo: decisão tomada, modelo submetido, métrica e posição no ranking]**. Se avançar, segue as mesmas regras de validação (LOO ou validação cruzada estratificada, sem holdout único).
+4. **B e D não avançam agora:** a B aumentaria o otimismo de seleção sem resolver a dimensão da amostra, e a D fica como recomendação para futuros projetos.
+
+**Justificação:** os resultados não justificam outra iteração completa, porque o limite é a dimensão da amostra e não a técnica, e os modelos aprovados já têm um uso possível com os avisos adequados. A reformulação do ON2 aproveita o único sinal encontrado na regressão.
+
+O BU planeava a Fase 6 (Deployment) para 07/12 a 19/12/2026. No enunciado, esta fase corresponde ao Projeto 2 (sistema de BI), com entrega a 17/01/2027, e o plano foi ajustado em conformidade.
+
+### 3.4 Síntese da Fase de Evaluation
+
+- **ON1** é o objetivo mais bem servido: os perfis são interpretáveis e estáveis entre algoritmos, faltando a validação clínica.
+- **ON3** é atingido parcialmente, apenas com as patologias agrupadas e com sinal fraco.
+- **ON2** não é atingido na formulação original, mas a avaliação identificou uma reformulação com sinal: a triagem binária às 24 horas.
+- **CS-N4** é cumprido com o resumo para a equipa clínica (Anexo A).
+- Foram aprovados três modelos para o Projeto 2 (k-Means, kNN da formulação C e Random Forest da formulação D), com uso exploratório e avisos de incerteza, e dois resultados como candidatos experimentais.
+- A revisão do processo identificou as principais fragilidades (validação da Iteração 1, otimismo de seleção, decisões tardias de reformulação) e confirmou a reprodutibilidade integral do pipeline.
+
+---
+
+## 4. Conclusão
+
+Este relatório desenvolveu as fases de Modeling e Evaluation do CRISP-DM, concluindo o Projeto 1 do AASE. Os principais resultados são:
+
+- **Iteração como parte do método:** a primeira iteração de modelação falhou e revelou problemas de avaliação; a segunda corrigiu-os e incluiu um regresso à Data Preparation para reformular o alvo de classificação.
+- **Avaliação robusta para uma amostra pequena:** validação cruzada repetida e LOO, *nested CV*, testes de permutação e métricas adequadas ao desequilíbrio (Kappa, BalAcc, AUC) substituíram o holdout único, que se mostrou instável.
+- **ON1 atingido em grande parte:** dois perfis fisiológicos interpretáveis, um estável e um com dessaturações recorrentes, este último mais associado a doença respiratória.
+- **ON2 não atingido:** a magnitude da dessaturação futura não é previsível acima de "prever zero", por causa de um alvo zero-inflated, dominado por um episódio e dependente da duração da monitorização. A ocorrência de dessaturação futura tem sinal modesto e simples de explicar (SpO₂ mínima nas primeiras 24 horas).
+- **ON3 parcialmente atingido:** com as patologias agrupadas, os sinais vitais distinguem doença respiratória de não respiratória acima do acaso, mas de forma fraca; não distinguem patologias específicas.
+- **A oxigenação é o sinal dominante:** a SpO₂ mínima e a sua variabilidade são as variáveis mais informativas nos três objetivos.
+- **Modelos aprovados para o BI:** o k-Means, o kNN da formulação C e o Random Forest da formulação D seguem para o Projeto 2, com uso exploratório e retrospetivo e com a incerteza sempre visível.
+- **Limitação estrutural:** todos os resultados estão condicionados pela dimensão da amostra (39 a 47 episódios), pela ausência de outcomes clínicos e pela falta de validação por um especialista.
+
+## 5. Próximos Passos
+
+A fase seguinte do CRISP-DM é o Deployment, desenvolvido no Projeto 2 (sistema de BI, entrega a 17/01/2027):
+
+- **Deployment dos modelos aprovados:** integrar o perfil fisiológico e o grupo de patologia compatível na componente analítica do BI, com os avisos da Tabela 26.
+- **Indicador experimental de triagem:** se houver tempo, incluir o risco de dessaturação após 24 horas, marcado como hipótese a validar.
+- **Indicadores (KPI) orientados pela oxigenação:** carga de dessaturação normalizada por hora monitorizada, percentagem de horas com SpO₂ < 90% e SpO₂ mínima por episódio.
+- **Validação clínica:** apresentar os perfis e as regras a um neonatologista e registar o seu parecer (CS-N1, CS-N4).
+- **Monitorização e manutenção:** reavaliar os modelos com dados de novas épocas (validação temporal) antes de qualquer generalização.
+
+---
+
+## Anexo A - Resumo para a Equipa de Neonatologia (CS-N4)
+
+> Este resumo destina-se a profissionais de saúde sem formação em análise de dados. Os resultados são **exploratórios**: baseiam-se em 47 internamentos de um só serviço e **não devem ser usados para decisões clínicas individuais**.
+
+**O que fizemos.** Analisámos os registos horários de saturação de oxigénio (SpO₂), frequência cardíaca e índice de perfusão de 47 internamentos entre janeiro e abril de 2024, e as patologias registadas em 39 deles. Fizemos três perguntas: há grupos de recém-nascidos com perfis diferentes? As primeiras 24 horas permitem prever quanto um recém-nascido vai dessaturar depois? O perfil de sinais vitais é compatível com a patologia registada?
+
+**1. Há dois perfis de recém-nascidos.**
+
+**Tabela 27 - Os dois perfis de recém-nascidos, em linguagem clínica**
+
+| | Perfil estável | Perfil com dessaturações |
+| --- | --- | --- |
+| Internamentos | 36 (cerca de 3 em cada 4) | 11 (cerca de 1 em cada 4) |
+| SpO₂ média | 96,7% | 94,8% |
+| SpO₂ mais baixa registada (média) | 92,4% | 87,2% |
+| Horas com SpO₂ < 90% | quase nunca (0,04%) | 2,5% das horas |
+| Frequência cardíaca média | 139 bpm | 151 bpm |
+| Com patologia respiratória (DMH, DBP) | 57% | 89% |
+
+Existe um grupo de recém-nascidos que dessatura repetidamente, com frequência cardíaca mais alta e mais frequentemente com doença respiratória. É o que seria de esperar clinicamente, e a análise confirma-o nos nossos dados. Isto **não** é uma escala de risco: não tivemos acesso a complicações, ventilação ou evolução clínica.
+
+**2. Não é possível prever *quanto* um recém-nascido vai dessaturar.** Com as primeiras 24 horas, nenhum modelo foi melhor do que assumir "não vai dessaturar". 7 em cada 10 recém-nascidos não voltaram a dessaturar depois das 24 horas, um único internamento concentrou cerca de 60% de todas as dessaturações, e quanto mais tempo um recém-nascido esteve monitorizado, mais dessaturações acumulou. O que se encontrou de útil: é possível estimar, com fiabilidade modesta, **se** um recém-nascido vai voltar a dessaturar, e o melhor indicador é **a SpO₂ mais baixa nas primeiras 24 horas**. É uma hipótese a confirmar com novos dados, não uma regra validada.
+
+**3. O perfil distingue doença respiratória, mas não a patologia específica.** Não é possível distinguir DMH, icterícia, CMV, anemia, DBP ou PCA: há casos demasiado raros e várias destas doenças não alteram a saturação nem a frequência cardíaca. Agrupando em respiratória vs não respiratória, o perfil acerta melhor do que o acaso, mas erra em cerca de 1 em cada 3 internamentos. A regra mais estável é: **SpO₂ mais baixa ≤ 94%** associada a doença respiratória. Trata-se de uma associação observada a posteriori, útil para rever casos semelhantes, e não de um diagnóstico precoce.
+
+**Mensagem principal.** Os sinais vitais que o serviço já recolhe contêm informação sobre a **oxigenação** que separa um grupo de recém-nascidos que dessatura repetidamente e que está associado a doença respiratória. Com o número de internamentos disponível, **não** são suficientes para prever a gravidade futura nem para identificar a patologia. Para ir mais longe seriam necessários mais internamentos, dados de evolução clínica, idade gestacional, peso ao nascer, suporte respiratório e a revisão destes perfis por um neonatologista da equipa.

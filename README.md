@@ -56,7 +56,7 @@ aase_trabalho/
 - **696 registos brutos** correspondentes a **39 episódios únicos** após normalização de identificadores.
 - Todos os 39 episódios com diagnóstico constam da base de sinais vitais ($39 \cap 47 = 39$).
 - Existem **8 episódios** apenas com monitorização de sinais vitais e sem patologia associada.
-- **6 patologias predominantes** consolidadas (EP001 classificado como Refluxo Gastroesofágico com 26 registos > Displasia com 25).
+- **6 patologias predominantes** consolidadas (EP001 classificado como Displasia Broncopulmonar: após remover um registo duplicado, empate 25–25 com Refluxo Gastroesofágico, resolvido por ordem alfabética, ver `AASE_DU_DP.md` §4.3.4).
 
 ---
 

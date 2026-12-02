@@ -54,6 +54,18 @@
 
 ---
 
+### 1.5 Figuras de suporte
+
+Geradas por [`05_figuras_evaluation.ipynb`](05_figuras_evaluation.ipynb) em `figuras/`:
+
+| Figura | Conteúdo |
+|---|---|
+| `fig10_criterios_sucesso.png` | Métrica principal de cada ODM vs baseline e limiares CS-DM (Kappa fixo vs nested, p de permutação) |
+| `fig11_perfis_centroides.png` | Diferença entre os centroides dos dois perfis, em DP da amostra |
+| `fig12_alvo_regressao.png` | Alvo zero-inflated, peso do EP026 e dependência da cobertura (F1–F3) |
+| `fig13_triagem_24h.png` | ROC da regra "SpO₂ mínima nas 24h" (AUC 0,75; corte descritivo ≤ 92,3%: sensibilidade 83%, especificidade 68%, *in-sample*, R15) |
+| `fig14_modelos_aprovados.png` | Modelos aprovados, estatuto e uso no BI |
+
 ## 2. Modelos aprovados (ação 1.5)
 
 | Modelo | Ficheiro | Aprovado? | Uso aprovado | Justificação |

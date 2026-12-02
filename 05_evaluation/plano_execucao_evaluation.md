@@ -22,11 +22,12 @@
 | Ficheiro | Conteúdo | Estado |
 |---|---|---|
 | `plano_execucao_evaluation.md` | Este plano | ✅ |
+| **`AASE_Modeling_Evaluation.md`** | **Relatório para o Word: capítulos 5 (Modeling), 6 (Evaluation), 7 e 8, e Anexo A; continua a numeração do `AASE_DU_DP.md` (Tabela 29+, Figura 9+)** | ✅ (02/12; falta só a D1) |
 | `avaliacao_resultados.md` | Tarefa 5.1: avaliação face aos CS-N, modelos aprovados, *findings* | ✅ |
 | `revisao_processo.md` | Tarefa 5.2: revisão do processo (QA) fase a fase | ✅ |
 | `proximos_passos.md` | Tarefa 5.3: lista de ações possíveis (prós e contras) e decisão | ✅ (decisão proposta; D1 por decidir) |
 | `resumo_clinico.md` | Síntese em linguagem acessível a profissionais de saúde (exigida pelo **CS-N4**) | ✅ |
-| `figuras/` | Figuras finais da avaliação para o relatório | ❌ |
+| `05_figuras_evaluation.ipynb` + `figuras/` | Figuras finais da avaliação para o relatório (fig1–fig5), geradas a partir de `modelos/*.json` e dos datasets da DP | ✅ (02/12) |
 
 > Alternativa: juntar tudo num único `relatorio_evaluation.md`. O importante é cada um dos outputs CRISP-DM abaixo existir.
 
@@ -80,7 +81,7 @@ Para cada fase, responder: **era necessária? Foi bem executada? Como podia ter 
 | 2.1 | Visão geral do processo seguido (diagrama das iterações: DP → Modeling It.1 → avaliação das aulas → regresso à DP (agrupamento) → Modeling It.2) | ✅ |
 | 2.2 | Preencher a tabela acima, para cada fase, com as três perguntas do CRISP-DM | ✅ |
 | 2.3 | Lista de **atividades em falta** e **atividades a repetir** | ✅ |
-| 2.4 | Confirmar a reprodutibilidade: correr os 5 notebooks do zero num ambiente limpo e os testes `tests/` | 🟡 modelação + 30 testes ✅; DU/DP por re-executar |
+| 2.4 | Confirmar a reprodutibilidade: correr os 5 notebooks do zero num ambiente limpo e os testes `tests/` | ✅ (02/12): DU, DP e modelação re-executados; outputs e CSV idênticos; 30 testes passam |
 
 ---
 
