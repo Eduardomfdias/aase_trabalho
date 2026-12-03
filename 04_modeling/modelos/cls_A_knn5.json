@@ -1,0 +1,42 @@
+{
+  "ficheiro": "cls_A_knn5.joblib",
+  "tarefa": "classificação",
+  "formulacao": "A",
+  "classes": [
+    "Anemia",
+    "Citomegalovírus",
+    "Displasia Broncopulmonar",
+    "Doença das Membranas Hialinas",
+    "Icterícia Neonatal",
+    "Persistência do Canal Arterial"
+  ],
+  "features": [
+    "sat_o2_mean",
+    "sat_o2_min",
+    "sat_o2_std",
+    "desat_pct",
+    "puls_rate_mean",
+    "perfusion_mean"
+  ],
+  "n_treino": 39,
+  "validacao": "LOO (classes com 1 episódio impedem o Stratified 5-Fold)",
+  "metricas_cv": {
+    "acc": 0.641,
+    "bac": 0.2073,
+    "f1": 0.1966,
+    "kappa": 0.1677
+  },
+  "recall_por_classe": {
+    "Doença das Membranas Hialinas": 0.9583,
+    "Icterícia Neonatal": 0.2857,
+    "Citomegalovírus": 0.0,
+    "Anemia": 0.0,
+    "Displasia Broncopulmonar": 0.0,
+    "Persistência do Canal Arterial": 0.0
+  },
+  "permutacao_p": 0.0432,
+  "aprovado_deployment": false,
+  "nota": "Resposta direta ao enunciado; acima do acaso (permutação) mas não cumpre o CS-DM3: reconhece a DMH (96%) e parte da icterícia (29%), 0% nas outras 4 patologias",
+  "sklearn": "1.9.1",
+  "data": "2026-12-03"
+}

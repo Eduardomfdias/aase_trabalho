@@ -25,7 +25,7 @@
 | **`AASE_Modeling_Evaluation.md`** | **Relatório para o Word: capítulos 5 (Modeling), 6 (Evaluation), 7 e 8, e Anexo A; continua a numeração do `AASE_DU_DP.md` (Tabela 29+, Figura 9+)** | ✅ (02/12; falta só a D1) |
 | `avaliacao_resultados.md` | Tarefa 5.1: avaliação face aos CS-N, modelos aprovados, *findings* | ✅ |
 | `revisao_processo.md` | Tarefa 5.2: revisão do processo (QA) fase a fase | ✅ |
-| `proximos_passos.md` | Tarefa 5.3: lista de ações possíveis (prós e contras) e decisão | ✅ (decisão proposta; D1 por decidir) |
+| `proximos_passos.md` | Tarefa 5.3: lista de ações possíveis (prós e contras) e decisão | ✅ (decisão proposta) |
 | `resumo_clinico.md` | Síntese em linguagem acessível a profissionais de saúde (exigida pelo **CS-N4**) | ✅ |
 | `05_figuras_evaluation.ipynb` + `figuras/` | Figuras finais da avaliação para o relatório (fig1–fig5), geradas a partir de `modelos/*.json` e dos datasets da DP | ✅ (02/12) |
 
@@ -52,13 +52,12 @@
 |---|---|---|
 | 1.1 | Interpretar cada resultado em termos clínicos (o que significa para a equipa da neonatologia) | ✅ |
 | 1.2 | Comparar com o conhecimento existente: a associação SpO₂ baixa ↔ patologia respiratória é **esperada** clinicamente. Dizer o que é novo e o que é confirmação | ✅ |
-| 1.3 | **Ranking dos resultados face aos CS-N** (qual objetivo está mais bem servido) | ✅ |
+| 1.3 | **Regra de comparação:** os objetivos não se ordenam entre si; só se comparam métodos dentro do mesmo problema (indicação do professor) | ✅ |
 | 1.4 | Declaração final: o projeto cumpre os objetivos iniciais? (sim / parcialmente / não, por objetivo) | ✅ |
 | 1.5 | **Modelos aprovados** (lista formal, com a justificação de cada um). Proposta: (a) clustering k-Means k = 2, 6 features; (b) classificador C (kNN k = 5) e/ou D (RF balanced); (c) regressão **não aprovada** — no seu lugar, aprovar como *finding* a parte 1 do modelo em duas partes ou a regra da SpO₂ mínima | ✅ |
 | 1.6 | **Findings** (resultados que não são modelos): dados zero-inflated; EP026 domina o alvo; o alvo depende da cobertura de registos (ρ = 0,46); 8 episódios sem patologia; reconciliação de IDs (58 → 47); empate do EP001; holdout instável; F1 binário ≈ 0,49 ao acaso | ✅ |
 | 1.7 | Novos objetivos de negócio que surgiram (ex.: triagem de risco de dessaturação às 24h, em vez da magnitude) | ✅ |
 | 1.8 | Recomendações para futuros projetos de data mining (mais episódios, outcomes clínicos, features temporais) | ✅ |
-| 1.9 | Se a **D1 (Kaggle)** levar a um modelo de length of stay: avaliar também o resultado obtido no ranking da competição | ❌ depende da D1 |
 
 ---
 
@@ -70,7 +69,7 @@ Para cada fase, responder: **era necessária? Foi bem executada? Como podia ter 
 
 | Fase | Pontos a rever (já identificados) |
 |---|---|
-| 1 — BU | Objetivo de regressão diferente do enunciado/Kaggle (length of stay → carga de dessaturação): decisão assumida, mas com impacto no ranking (D1). CS-DM3 pensado para 6 classes: revisto na Iteração 2 (Kappa) |
+| 1 — BU | Objetivo de regressão diferente do enunciado (length of stay → carga de dessaturação): decisão assumida e corrigida a 03/12 (length of stay como ODM2 principal). CS-DM3 pensado para 6 classes: revisto na Iteração 2 (Kappa) |
 | 2 — DU | Bem executada (EDA §1–§10). Faltou antecipar que classes com 1–2 casos inviabilizam a classificação: esse alerta devia ter levado ao agrupamento logo na DP |
 | 3 — DP | Normalização de IDs e limpeza ✅. EP001 corrigido tarde (duplicado → empate → DBP). Features da classificação cobrem o episódio completo (fuga temporal residual assumida). Agrupamento de patologias feito só na Fase 4 (regresso à DP — iteração CRISP-DM legítima) |
 | 4 — Modeling | Iteração 1: holdout instável, métricas insuficientes, 14–16 features. Iteração 2 corrige (nested CV, ROC/PR, modelos guardados). Ainda falta: bootstrap dos clusters, limiar com custos |
@@ -95,13 +94,12 @@ Para cada fase, responder: **era necessária? Foi bem executada? Como podia ter 
 | B | Nova iteração de modelação (ex.: features temporais intra-episódio, tendências, variabilidade horária) | Pode melhorar o ON2/ON3 | Tempo até 14/12; risco de mais otimismo de seleção com n = 39/40 |
 | C | Reformular o ON2 como triagem binária (vai dessaturar?) | Sinal existente (AUC 0,64–0,75); mais útil clinicamente | Altera um objetivo já entregue no BU |
 | D | Novo projeto de DM com mais episódios e outcomes clínicos (mortalidade, ventilação) | Resolve a limitação estrutural (n) | Fora do âmbito e do calendário |
-| E | Submissão Kaggle com um modelo de length of stay (D1) | 30% da nota por ranking | Esforço extra; objetivo diferente do BU |
 
 | # | Ação | Estado |
 |---|---|---|
 | 3.1 | Analisar o potencial de deployment de cada resultado (qual modelo vai para o BI do Projeto 2, com que avisos) | ✅ |
 | 3.2 | Verificar os recursos restantes (tempo até 14/12, elementos do grupo) | 🟡 elementos do grupo a confirmar |
-| 3.3 | Ordenar as ações e **decidir** (proposta: **A + C como recomendação + E se a D1 o exigir**), documentando a justificação | 🟡 proposta documentada; falta confirmação do grupo e D1 |
+| 3.3 | Ordenar as ações e **decidir** (proposta: **A + C como recomendação**), documentando a justificação | 🟡 proposta documentada; falta confirmação do grupo |
 | 3.4 | Afinar o plano do projeto (Fase 6 / Projeto 2: o BU tinha o deployment planeado para 07/12–19/12, mas é o Projeto 2 com entrega a 17/01/2027) | ✅ |
 
 ---
@@ -143,7 +141,7 @@ Para cada fase, responder: **era necessária? Foi bem executada? Como podia ter 
 - [x] Técnica + pressupostos por ODM (4.1)
 - [x] Plano de teste justificado (4.2)
 - [x] Parâmetros com justificação + descrição dos modelos (4.3)
-- [x] Ranking dos modelos + parâmetros revistos/iterações (4.4)
+- [x] Comparação de métodos dentro de cada objetivo + parâmetros revistos/iterações (4.4)
 
 **Fase 5**
 
@@ -156,6 +154,5 @@ Para cada fase, responder: **era necessária? Foi bem executada? Como podia ter 
 
 **Transversal**
 
-- [ ] Decisão D1 (Kaggle) tomada e executada
 - [x] Notebooks reprodutíveis (`requirements.txt`) + testes atualizados
 - [ ] Checklists, `CLAUDE.md` e `analise_critica_e_notas_modelacao.md` coerentes com o relatório

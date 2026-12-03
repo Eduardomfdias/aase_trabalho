@@ -24,7 +24,7 @@ BU (set–out) ──► DU (EDA §1–§10) ──► DP (dataset_final, datase
                                            │
                                            ▼
                               Modeling — Iteração 2 (22/11)
-                    Stratified 5-Fold × 10 / LOO · nested CV · permutação
+                    Stratified 5-Fold × 10 (LOO só verificação) · nested CV · permutação
                     6 / 5 features clínicas · log1p · modelos guardados
                                            │
                                            ▼
@@ -39,7 +39,7 @@ O regresso da Modeling à Data Preparation é uma iteração prevista pelo CRISP
 
 | Fase | Era necessária? | Foi bem executada? | Como podia ter sido melhor? |
 |---|---|---|---|
-| **1 — BU** | Sim | Sim, no essencial: ON, CS-N, CS-DM e riscos definidos; o risco R1 (patologias raras → agregar) e o R2 (amostra pequena → validação cruzada) estavam **corretamente antecipados** | O ON2 diverge do enunciado/Kaggle (*length of stay* → carga de dessaturação): decisão assumida, mas sem avaliar o impacto no ranking. O CS-DM3 foi escrito para 6 classes com F1/BalAcc, pouco informativos em 2 classes; devia incluir Kappa desde o início. O plano dizia LOO, mas não previa testes contra o acaso |
+| **1 — BU** | Sim | Sim, no essencial: ON, CS-N, CS-DM e riscos definidos; o risco R1 (patologias raras → agregar) e o R2 (amostra pequena → validação cruzada) estavam **corretamente antecipados** | O ON2 diverge do enunciado (*length of stay* → carga de dessaturação): decisão assumida, mas sem avaliar o impacto no ranking entre grupos. O CS-DM3 foi escrito para 6 classes com F1/BalAcc, pouco informativos em 2 classes; devia incluir Kappa desde o início. O plano dizia LOO, mas não previa testes contra o acaso |
 | **2 — DU** | Sim | Sim: EDA completo (§1–§10), qualidade, cobertura cruzada, co-variação | O alerta "3 das 6 patologias têm 1–2 episódios" (Figura 8) não foi levado até à consequência: devia ter acionado logo a contingência R1 do BU. Não se analisou a dependência entre a carga de dessaturação e a duração da monitorização |
 | **3 — DP** | Sim | Sim: normalização de IDs, limpeza por limiares clínicos, separação temporal na regressão verificada por asserções, testes automáticos | O EP001 foi corrigido tarde (mapeamento "rge" → empate → DBP). O agrupamento de patologias só foi feito na Fase 4. O alvo de regressão não foi normalizado pela cobertura. As features da classificação cobrem o episódio completo (coerente com o ON3 do BU, mas impede uso prospetivo) |
 | **4 — Modeling** | Sim | Iteração 1: **não** (holdout instável, só Accuracy/F1, 14–16 features para ~40 episódios). Iteração 2: **sim** (pipelines por fold, CV repetida, nested CV, permutação, ROC/PR, modelos guardados com metadados, seeds fixas, `requirements.txt`) | O protocolo da Iteração 2 devia ter sido o da Iteração 1. Faltam: estabilidade dos clusters por bootstrap, correção para comparações múltiplas no plano de teste, limiar de decisão com custos |
@@ -51,7 +51,7 @@ O regresso da Modeling à Data Preparation é uma iteração prevista pelo CRISP
 |---|---|
 | **Usámos apenas atributos disponíveis no momento da previsão?** | **Regressão: sim**, só a janela das primeiras 24h (asserções anti-leakage). **Classificação e clustering: não**, usam o episódio completo. É coerente com o ON3 do BU (objetivo retrospetivo), mas impede o uso prospetivo (R7) |
 | **Os dados foram tratados corretamente?** | Sim: escalonamento, imputação e `log1p` ajustados dentro de cada fold; sem fuga entre treino e teste |
-| **Construímos bem os modelos?** | Sim na Iteração 2: pipelines por fold, seeds fixas, versões fixas, modelos e metadados em `modelos/`, 30 testes automáticos a passar |
+| **Construímos bem os modelos?** | Sim na Iteração 2: pipelines por fold, seeds fixas, versões fixas, modelos e metadados em `modelos/`, 33 testes automáticos a passar |
 | **Há otimismo de seleção?** | Sim: dezenas de configurações testadas, features e Kappa escolhidos depois da Iteração 1 (R2, R8, R10). Mitigado com nested CV (Kappa 0,15–0,20) e teste de permutação, mas sem correção de Bonferroni nenhum resultado é significativo (R9) |
 | **Houve passos enganadores?** | Sim, corrigidos: o holdout da Iteração 1 (Acc 0,86 em 7 episódios), o Spearman sem empates (0,34 → 0,46), o texto que dizia que o nested CV "confirmava" os hiperparâmetros (R12, R20) |
 | **Os resultados são reprodutíveis?** | Sim, com `requirements.txt` e `.venv`; ordem de execução documentada (01–03 antes de 04) |
@@ -65,12 +65,11 @@ O regresso da Modeling à Data Preparation é uma iteração prevista pelo CRISP
 | # | Atividade | Fase | Prioridade |
 |---|---|---|---|
 | M1 | Validação dos perfis e das regras por um neonatologista | 5 | Alta (CS-N1, CS-N4) |
-| M2 | Decisão e execução da submissão Kaggle (D1) | 4/5 | Alta (30% da nota) |
-| M3 | Estabilidade dos clusters por bootstrap | 4 | Média |
-| M4 | Alvo de regressão normalizado pela cobertura (carga por hora) | 3/4 | Média |
-| M5 | Limiar de decisão com custos clínicos dos erros | 4/5 | Média |
-| M6 | Classificação com features de uma janela inicial (uso prospetivo) | 3/4 | Baixa (fora do ON3 retrospetivo) |
-| M7 | ~~Figuras finais da avaliação (`figuras/`)~~ ✅ 02/12 (`05_figuras_evaluation.ipynb`) | 5 | — |
+| M2 | Estabilidade dos clusters por bootstrap | 4 | Média |
+| M3 | Alvo de regressão normalizado pela cobertura (carga por hora) | 3/4 | Média |
+| M4 | Limiar de decisão com custos clínicos dos erros | 4/5 | Média |
+| M5 | Classificação com features de uma janela inicial (uso prospetivo) | 3/4 | Baixa (fora do ON3 retrospetivo) |
+| M6 | ~~Figuras finais da avaliação (`figuras/`)~~ ✅ 02/12 (`05_figuras_evaluation.ipynb`) | 5 | — |
 
 ### 3.2 A repetir
 

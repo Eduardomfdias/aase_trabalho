@@ -150,7 +150,9 @@ Os modelos estão em `04_modeling/modelos/`, cada um com um `.joblib` e um `.jso
 
 ## 5. Tarefa 4.4 — Avaliação dos modelos
 
-### 5.1 Ranking por objetivo
+### 5.1 Comparação de métodos dentro de cada objetivo
+
+Só se comparam métodos aplicados ao mesmo problema com as mesmas regras (mesmo alvo, formulação, métrica e validação). Os objetivos e as formulações C e D não se comparam entre si.
 
 **ODM1 — silhueta (6 features):**
 
@@ -175,12 +177,23 @@ Com k ≥ 3, o grupo estável é partido ao longo de um contínuo de SpO₂ mín
 
 **ODM3 — Kappa (Stratified 5-Fold × 10, 6 features):**
 
-| # | Opção C (3 classes) | Kappa | # | Opção D (binária) | Kappa | AUC |
-|---|---|---|---|---|---|---|
-| 1 | **kNN k = 5** | **+0,261** | 1 | **Random Forest** | **+0,303** | 0,639 |
-| 2 | Random Forest | +0,162 | 2 | kNN k = 5 | +0,268 | 0,654 |
-| 3 | Árvore d = 3 | +0,112 | 3 | Árvore d = 3 | +0,260 | 0,678 |
-| — | Baseline | 0,000 | — | Baseline | 0,000 | 0,500 |
+*Opção C (3 classes)*
+
+| # | Método | Kappa |
+|---|---|---|
+| 1 | **kNN k = 5** | **+0,261** |
+| 2 | Random Forest | +0,162 |
+| 3 | Árvore d = 3 | +0,112 |
+| — | Baseline | 0,000 |
+
+*Opção D (binária), comparação independente da C*
+
+| # | Método | Kappa | AUC |
+|---|---|---|---|
+| 1 | **Random Forest** | **+0,303** | 0,639 |
+| 2 | kNN k = 5 | +0,268 | 0,654 |
+| 3 | Árvore d = 3 | +0,260 | 0,678 |
+| — | Baseline | 0,000 | 0,500 |
 
 **Estimativa conservadora (nested CV):** os Kappa descem para C-kNN 0,19, D-kNN 0,20, D-RF 0,15 e D-Árvore 0,14.
 
@@ -257,7 +270,7 @@ Consequências que têm de ser assumidas:
 - (c) A justificação é dupla: estatística (classes avaliáveis) e clínica. Os preditores (SpO₂, FC, perfusão) só podem plausivelmente distinguir doença respiratória; a DBP é uma complicação da prematuridade/DMH.
 - (d) A classe "Outras" junta doenças sem relação fisiológica entre si (infeção, hematológica, cardíaca). Por isso, o desempenho na opção C reflete sobretudo a separação Respiratória vs resto.
 - (e) Os critérios CS-DM3 foram escritos para 6 classes; aplicá-los a 3 ou 2 classes torna-os mais fáceis de cumprir (ver R11).
-- (f) A competição Kaggle pede a **patologia**, não o grupo (ver R18).
+- (f) O enunciado pede a **patologia**, não o grupo (ver R18).
 
 Alternativas consideradas e rejeitadas:
 
@@ -347,9 +360,9 @@ Não houve neonatologista disponível para rever os perfis e as regras. A valida
 
 ### E. Enunciado, reprodutibilidade e revisão
 
-**R18 — Competição Kaggle (30% da nota, ranking entre grupos).**
-A competição pede *length of stay* (regressão) e *pathology* (classificação). Não modelámos o *length of stay* e a nossa classificação prevê grupos.
-**Está por decidir** se se constrói um modelo à parte para a submissão; é necessário ver o formato e a métrica na página da competição.
+**R18 — Alinhamento com o enunciado (30% da nota: ranking dos melhores modelos entre grupos).**
+O enunciado pede *length of stay* (regressão) e *pathology* (classificação). Nesta fase não modelámos o *length of stay* e a nossa classificação previa grupos.
+**Resolvido a 03/12/2026:** o *length of stay* passou a ODM2 principal (`02b_regressao_length_of_stay.ipynb`) e as 6 patologias (formulação A) são a resposta direta ao ODM3; ver `05_evaluation/AASE_Modeling_Evaluation.md`.
 
 **R19 — Reprodutibilidade.**
 
@@ -374,7 +387,7 @@ Ver [`../05_evaluation/plano_execucao_evaluation.md`](../05_evaluation/plano_exe
 
 1. Avaliar os resultados face aos critérios de **negócio** (CS-N1 a CS-N4), e não só aos técnicos.
 2. Rever o processo: R1, R8, R9 e R10 são os pontos críticos.
-3. Decidir D1 (Kaggle).
+3. Alinhar com o enunciado: modelar o *length of stay* e as 6 patologias (feito a 03/12/2026).
 4. Próximos passos técnicos:
    - alvo de regressão normalizado pela cobertura;
    - features da janela inicial para a classificação;

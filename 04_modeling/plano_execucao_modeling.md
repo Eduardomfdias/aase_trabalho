@@ -1,7 +1,7 @@
 # Plano de Execução — Fase 4: Modeling (CRISP-DM)
 
 **Projeto:** AASE 2026/27 · **Entrega:** semana de 14/12/2026 (P1 — Modeling & Evaluation)
-**Data do plano:** 2026-11-22 · **Executado:** 2026-11-22 (todos os itens ✅ exceto D1 Kaggle)
+**Data do plano:** 2026-11-22 · **Executado:** 2026-11-22 (todos os itens ✅; D1 resolvida a 03/12/2026)
 **Fontes:**
 
 - `crisp-dm.pdf` (CRISP-DM 1.0, §4 Reference Model e User Guide)
@@ -21,7 +21,7 @@
 
 | ID | Decisão | Porque importa | Recomendação |
 |---|---|---|---|
-| **D1** | **Competição Kaggle.** O enunciado define os objetivos como *regression: predict length of stay* e *classification: predict pathology*, e **30% da nota é "Results / model performance", avaliada por ranking entre grupos**. O `checklist_projeto.md` tem a "Submissão Kaggle" por realizar. | O nosso alvo de regressão (carga de dessaturação) **não é o da competição**, por isso não seria comparável no ranking. Também não sabemos o formato do conjunto de teste nem a métrica do Kaggle. | **Verificar já a página da competição** (formato da submissão, métrica, ficheiro de teste). Se houver ranking, criar um **modelo adicional de length of stay** só para a submissão, mantendo a carga de dessaturação como objetivo do BU. |
+| **D1** | **Alinhamento com o enunciado.** O enunciado define os objetivos como *regression: predict length of stay* e *classification: predict pathology*, e **30% da nota é "Results / model performance", avaliada por ranking dos melhores modelos entre grupos**. | O nosso alvo de regressão (carga de dessaturação) **não é o do enunciado**, por isso não seria comparável com os outros grupos. | ✅ **Resolvida a 03/12/2026:** *length of stay* modelado como ODM2 principal (`02b_regressao_length_of_stay.ipynb`) e 6 patologias (formulação A) como resposta direta ao ODM3; a carga de dessaturação e os grupos C/D ficam como análises complementares. |
 | D2 | Formulação final da classificação: C (3 classes), D (binária) ou ambas | Define qual é o "modelo aprovado" | Ambas: a C como resultado robusto (p = 0,04), a D pela leitura clínica e pela AUC |
 | D3 | Regressão: manter apenas a magnitude, ou incluir o modelo em duas partes (parte 1: ocorrência) | O CS-DM2 não é atingido; a parte 1 tem sinal modesto | Manter a magnitude como objetivo oficial; a parte 1 entra como resultado complementar (*finding*) |
 | D4 | Revisão dos critérios CS-DM3 (acrescentar Kappa) | Com 2 classes, o F1-macro de um classificador ao acaso ≈ 0,49 | Acrescentar Kappa > 0,20 / > 0,40 e justificar no relatório como revisão da Iteração 2 |
@@ -74,12 +74,12 @@
 
 ## 4. Tarefa 4.4 — Avaliar modelo (*assess model*)
 
-**Outputs CRISP-DM:** *Model assessment* (qualidades e **ranking**) · *Revised parameter settings* (iterações documentadas)
+**Outputs CRISP-DM:** *Model assessment* (qualidades e **comparação de métodos dentro de cada ODM**) · *Revised parameter settings* (iterações documentadas)
 
 | # | Ação | Estado | Onde fica |
 |---|---|---|---|
 | 4.1 | Avaliar contra os critérios técnicos CS-DM1/2/3 | ✅ | `analise_critica_e_notas_modelacao.md` §7; `relatorio_04.md` §5.2 |
-| 4.2 | **Ranking explícito dos modelos** em cada ODM (tabela ordenada pela métrica principal: Kappa, MAE ou silhueta) | ✅ | `04_sintese_modeling.ipynb` §4.1 |
+| 4.2 | **Comparação explícita de métodos** dentro de cada ODM e formulação (tabela ordenada pela métrica principal: Kappa, MAE ou silhueta; sem comparar entre ODM nem entre formulações) | ✅ | `04_sintese_modeling.ipynb` §4.1 |
 | 4.3 | Seleção dos melhores modelos e justificação | ✅ | `04_sintese_modeling.ipynb` §4.2 |
 | 4.4 | Interpretar os resultados em termos de negócio, na medida do possível nesta fase | ✅ | `04_sintese_modeling.ipynb` §4.3 |
 | 4.5 | Plausibilidade clínica: as regras da árvore e os perfis dos clusters fazem sentido? SpO₂ baixa → respiratória ✔ | ✅ | `04_sintese_modeling.ipynb` §4.3 |
@@ -106,7 +106,7 @@
 
 | Período | Trabalho |
 |---|---|
-| 23/11 – 25/11 | **D1 Kaggle** (verificar e decidir); 2.6 nested CV; 3.3 guardar modelos; 4.8 curva ROC; 5.1 `requirements.txt` |
+| 23/11 – 25/11 | **D1 alinhamento com o enunciado**; 2.6 nested CV; 3.3 guardar modelos; 4.8 curva ROC; 5.1 `requirements.txt` |
 | 26/11 – 29/11 | Escrever o relatório §5.1–§5.4 (tabelas de pressupostos, parâmetros e ranking); 3.4 regras com cobertura; 5.2 testes |
 | → | Passar à Fase 5 ([plano](../05_evaluation/plano_execucao_evaluation.md)) |
 
@@ -119,5 +119,5 @@
  5.1 Selecionar técnicas de modelação   → técnicas por ODM + tabela de pressupostos + exclusões justificadas
  5.2 Gerar plano de teste               → Stratified 5-Fold×10, LOO, permutação, nested CV; porque não holdout
  5.3 Construir modelos                  → tabela de parâmetros; descrição dos modelos; regras; importâncias; perfis
- 5.4 Avaliar modelos                    → ranking por ODM; Iteração 1 → 2 (revised parameter settings); plausibilidade
+ 5.4 Avaliar modelos                    → comparação de métodos por ODM; Iteração 1 → 2 (revised parameter settings); plausibilidade
 ```

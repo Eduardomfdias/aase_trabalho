@@ -21,16 +21,18 @@
     "carga_desat_janela"
   ],
   "n_treino": 40,
-  "validacao": "LOO",
+  "validacao": "Stratified 5-Fold × 10 (estratificado por carga > 0); LOO como verificação",
   "metricas_cv": {
-    "mae": 3.7509,
-    "rmse": 14.0679,
-    "nmae": 4.3834,
-    "r2": -0.0349
+    "mae": 3.802,
+    "mae_sd": 0.1459,
+    "rmse": 14.0926,
+    "nmae": 4.4432,
+    "r2": -0.0385,
+    "mae_loo": 3.7509
   },
   "baseline_mae": 3.4515,
   "aprovado_deployment": false,
   "nota": "Não bate o baseline (CS-DM2 não atingido)",
   "sklearn": "1.9.1",
-  "data": "2026-11-22"
+  "data": "2026-12-03"
 }

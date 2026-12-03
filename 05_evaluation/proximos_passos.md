@@ -14,7 +14,6 @@
 | **B** | Nova iteração de modelação (features temporais intra-episódio, tendências, variabilidade horária) | Pode melhorar o ON2/ON3 | Pouco tempo até 14/12; mais otimismo de seleção com n = 39/40 |
 | **C** | Reformular o ON2 como triagem binária ("vai voltar a dessaturar após 24h?") | Há sinal (AUC 0,64–0,75); clinicamente mais útil para priorizar a vigilância | Altera um objetivo já entregue no BU; a regra da SpO₂ mínima foi encontrada depois de ver os dados |
 | **D** | Novo projeto de DM com mais episódios e outcomes clínicos | Resolve a limitação estrutural (n, ausência de outcomes) | Fora do âmbito e do calendário |
-| **E** | Submissão Kaggle com um modelo de *length of stay* e uma classificação a 6 patologias (D1) | 30% da nota depende do ranking | Esforço extra; objetivos diferentes dos do BU; a classificação a 6 classes já se mostrou inviável |
 
 ---
 
@@ -43,12 +42,11 @@
 
 ## 4. Decisão (ação 3.3)
 
-**Decisão proposta: A + C (como recomendação) + E condicionada à D1.**
+**Decisão proposta: A + C (como recomendação).**
 
 1. **A — Avançar para o Projeto 2** com os modelos aprovados em [`avaliacao_resultados.md`](avaliacao_resultados.md) §2. Os modelos cumprem o mínimo de negócio em ON1 e, parcialmente, em ON3, e o enunciado exige pelo menos um modelo no BI.
 2. **C — Recomendar** a reformulação do ON2 como triagem binária, sem reescrever o BU entregue: fica como novo objetivo de negócio (`avaliacao_resultados.md` §4) e, se houver tempo, como indicador experimental no BI.
-3. **E — Kaggle:** decisão do grupo (D1). Se avançar, tratar como exercício separado, com as mesmas regras de validação (LOO / Stratified K-Fold, sem holdout único), e documentar o resultado no ranking.
-4. **B e D não avançam agora:** a B aumenta o otimismo de seleção sem resolver o n; a D fica como recomendação para futuros projetos.
+3. **B e D não avançam agora:** a B aumenta o otimismo de seleção sem resolver o n; a D fica como recomendação para futuros projetos.
 
 **Justificação:** os resultados não justificam outra iteração completa (o limite é o n, não a técnica), e os modelos aprovados já têm uso possível com avisos. A reformulação do ON2 aproveita o único sinal encontrado na regressão.
 
@@ -60,7 +58,7 @@ O BU planeava a Fase 6 (Deployment) para 07/12–19/12/2026, mas o deployment co
 
 | Período | Trabalho |
 |---|---|
-| 23/11 – 05/12 | Fechar a Fase 5 (este documento, figuras, D1) |
+| 23/11 – 05/12 | Fechar a Fase 5 (este documento, figuras) |
 | 06/12 – 12/12 | Integrar §5 Modeling e §6 Evaluation no relatório final; revisão final |
 | semana 14/12 | **Entrega P1 — Modeling & Evaluation** |
 | 15/12 – 17/01 | Projeto 2: deployment dos modelos aprovados no BI, monitorização e relatório final |

@@ -47,9 +47,9 @@
 
 ---
 
-## Entrega 3 — Modeling & Evaluation · ⏰ semana 14/12/2026 (Estado: Modeling ✅ Iteração 2 · Evaluation 🔄 · Kaggle ⬜)
+## Entrega 3 — Modeling & Evaluation · ⏰ semana 14/12/2026 (Estado: Modeling ✅ Iteração 2 · Evaluation 🔄)
 
-> Notebook consolidado da Fase 4: `04_modeling/04_sintese_modeling.ipynb` (§1 técnicas e pressupostos · §2 plano de teste · §3 parâmetros, modelos e descrição · §4 ranking e avaliação).
+> Notebook consolidado da Fase 4: `04_modeling/04_sintese_modeling.ipynb` (§1 técnicas e pressupostos · §2 plano de teste · §3 parâmetros, modelos e descrição · §4 comparação de métodos por objetivo e avaliação).
 > Ambiente: `requirements.txt` (`python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt`).
 
 ### Iteração 1 (documentada como primeira iteração CRISP-DM)
@@ -70,7 +70,7 @@
 - [x] Avaliação face aos critérios de negócio CS-N1–CS-N4 (`05_evaluation/avaliacao_resultados.md`), revisão do processo (`revisao_processo.md`), próximos passos (`proximos_passos.md`) e resumo clínico CS-N4 (`resumo_clinico.md`)
 - [x] Figuras finais da avaliação (`05_evaluation/figuras/`, geradas por `05_figuras_evaluation.ipynb`)
 - [ ] Relatório final de Modeling & Evaluation
-- [ ] **Submissão Kaggle** — decisão D1 em aberto: a competição pede *length of stay* (regressão) e *pathology* (classificação), com 30% da nota por ranking
+- [x] Modelos para as perguntas do enunciado: *length of stay* (`02b_regressao_length_of_stay.ipynb`, `reg_los_rf`) e 6 patologias (`03_…` §16b, `cls_A_knn5`)
 
 ---
 

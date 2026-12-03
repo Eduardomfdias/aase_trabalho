@@ -114,7 +114,7 @@ A tentativa com 6 classes fica documentada como Iteração 1.
 1. O agrupamento foi fixado por critério clínico **antes** de correr os modelos da Iteração 2, mas **depois** de ver a Iteração 1 falhar.
 2. Muda o ODM3 ("prever a patologia" → "distinguir grupos de patologia"); é preciso apresentá-lo como revisão do objetivo.
 3. A classe "Outras" é heterogénea.
-4. A competição Kaggle pede a patologia, não o grupo.
+4. O enunciado pede a patologia, não o grupo.
 
 Alternativas rejeitadas:
 
@@ -238,4 +238,4 @@ Alternativas rejeitadas:
 | ODM2 — Regressão | CS-DM2 | ❌ | ❌ (`log1p` melhora, mas não bate o baseline) |
 | ODM3 — Classificação | CS-DM3 | ❌ | C: conservador ✅, p = 0,04; D: F1/BalAcc ambicioso nominal ✅, p = 0,12; Kappa nested 0,15–0,20 |
 
-**Por decidir:** D1 (Kaggle). O enunciado pede *length of stay* e *pathology*, e 30% da nota é ranking. Não modelámos o *length of stay*.
+**Resolvido a 03/12/2026 (D1):** o enunciado pede *length of stay* e *pathology*, e 30% da nota é o ranking dos melhores modelos entre grupos. O *length of stay* passou a ODM2 principal (`02b_regressao_length_of_stay.ipynb`) e as 6 patologias (formulação A) são a resposta direta ao ODM3.

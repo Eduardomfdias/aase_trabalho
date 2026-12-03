@@ -1,0 +1,39 @@
+{
+  "ficheiro": "reg_los_rf.joblib",
+  "tarefa": "regressão (length of stay)",
+  "alvo": "los_dias",
+  "modelo": "RF + log1p",
+  "features": [
+    "n_registos_janela",
+    "n_spo2_validos",
+    "n_all_validos",
+    "sat_o2_mean",
+    "sat_o2_std",
+    "sat_o2_min",
+    "sat_o2_max",
+    "puls_rate_mean",
+    "puls_rate_std",
+    "puls_rate_min",
+    "puls_rate_max",
+    "perfusion_mean",
+    "perfusion_std",
+    "perfusion_min",
+    "perfusion_max",
+    "carga_desat_janela"
+  ],
+  "n_treino": 40,
+  "validacao": "Stratified 5-Fold × 10 (estratificado por tercis de LOS)",
+  "metricas_cv": {
+    "mae": 6.3025,
+    "mae_sd": 0.1469,
+    "rmse": 8.7061,
+    "nmae": 18.4015,
+    "r2": -0.1209
+  },
+  "baseline_mae": 6.3529,
+  "permutacao_p": 0.1443,
+  "aprovado_deployment": false,
+  "nota": "Não cumpre o critério conservador",
+  "sklearn": "1.9.1",
+  "data": "2026-12-03"
+}

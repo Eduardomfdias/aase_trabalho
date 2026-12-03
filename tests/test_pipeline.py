@@ -219,6 +219,21 @@ def test_dataset_regressao_24h_integrity():
         target_val = float(r["carga_dessaturacao_futura"])
         assert math.isfinite(target_val) and target_val >= 0.0
 
+def test_dataset_los_24h_integrity():
+    """Length of stay (ODM2 principal): mesmos episódios do dataset 24h, alvo coerente e sem colunas do fim do episódio nos preditores."""
+    with open(DATA_PREP / "dataset_los_24h.csv", newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    with open(DATA_PREP / "dataset_regressao_24h.csv", newline="", encoding="utf-8") as f:
+        eps_reg = {r["episodio"] for r in csv.DictReader(f)}
+    assert len(rows) == 40 and {r["episodio"] for r in rows} == eps_reg
+    for r in rows:
+        horas, dias = int(r["los_horas"]), float(r["los_dias"])
+        # o episódio tem registos depois das 24 h, por isso a LOS é superior a 1 dia
+        assert horas > 24 and math.isclose(dias, horas / 24, abs_tol=1e-3)
+        assert int(r["dias_calendario"]) >= 2
+        assert int(r["n_spo2_validos"]) >= 5
+
+
 def test_dataset_final_integrity():
     csv_path = DATA_PREP / "dataset_final.csv"
     assert csv_path.exists(), "dataset_final.csv deve existir"
@@ -311,8 +326,8 @@ def test_features_regressao_sem_alvo():
     assert not (set(FEATS_5) & TARGET_COLS_REG)
 
 
-@pytest.mark.parametrize("nome", ["cls_C_knn5", "cls_D_rf", "cls_D_arvore", "clu_kmeans_k2",
-                                  "reg_ridge_log1p", "reg_hurdle_parte1_logreg"])
+@pytest.mark.parametrize("nome", ["cls_A_knn5", "cls_C_knn5", "cls_D_rf", "cls_D_arvore", "clu_kmeans_k2",
+                                  "reg_los_rf", "reg_ridge_log1p", "reg_hurdle_parte1_logreg"])
 def test_modelos_guardados_com_metadados(nome):
     import json
     assert (MODELOS / f"{nome}.joblib").exists(), f"falta {nome}.joblib — executar o notebook correspondente"
