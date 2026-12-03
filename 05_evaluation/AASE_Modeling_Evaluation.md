@@ -950,18 +950,18 @@ Um episódio pode ter várias patologias ao longo do internamento: 22 dos 39 epi
 - só patologias com pelo menos 8 episódios positivos e 8 negativos, o que deixa a DMH (28) e a icterícia (21);
 - as 6 features clínicas do ODM3;
 - *nested CV*: o ciclo interno (Stratified 4-Fold) escolhe entre regressão logística (C ∈ {0,1; 1}) e Random Forest (profundidade ∈ {2; 4}) pela AUC; o ciclo externo (Stratified 5-Fold × 5 repetições) mede a AUC;
-- comparação com o número de registos sozinho, por causa da dependência da duração da monitorização (secção 2.4.5).
+- comparação com o número de registos sozinho, por causa da dependência da duração da monitorização (secção 2.4.5). Esta AUC é calculada na amostra completa e independentemente do sentido (o maior de AUC e 1 − AUC), por isso está favorecida face à do modelo.
 
 **Tabela 33 - Classificação multi-rótulo: AUC por patologia**
 
-| Patologia | Episódios positivos | AUC em *nested CV* (DP) | Só `n_registos` (amostra completa) |
+| Patologia | Episódios positivos | AUC em *nested CV* (DP) | Só `n_registos` (amostra completa, independentemente do sentido) |
 | --- | --- | --- | --- |
 | Doença das Membranas Hialinas | 28 | 0,39 (0,04) | 0,53 |
 | Icterícia Neonatal | 21 | 0,38 (0,09) | 0,73 |
 
 ![Figura 18 - Classificação multi-rótulo](figuras/fig18_multirrotulo.png)
 
-**Figura 18 - AUC de um classificador binário por patologia (nested CV) face ao acaso e ao número de registos sozinho**
+**Figura 18 - AUC de um classificador binário por patologia (nested CV) face ao acaso e ao número de registos sozinho (amostra completa, independentemente do sentido)**
 
 Nenhum dos dois classificadores tem sinal: as AUC ficam abaixo de 0,5, um efeito conhecido da validação cruzada com amostras muito pequenas, quando não há relação entre as variáveis e o alvo. A presença de icterícia está associada à **duração da monitorização** (AUC 0,73 só com o número de registos; os episódios com icterícia são mais curtos), e não ao perfil de SpO₂, FC e perfusão. Confirma-se a conclusão da formulação A: com estes sinais e esta amostra, as patologias específicas não são previsíveis.
 

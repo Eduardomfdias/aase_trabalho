@@ -8,7 +8,7 @@ O Kaggle fica fora do âmbito (decisão do grupo).
 
 > **Estado (03/12/2026, depois da verificação).** Todos os números foram recalculados e confirmam-se, exceto o dos episódios com mais de uma patologia (22, não 26). Os itens marcados [x] foram aplicados ao relatório (a numeração de linhas acima refere-se ao commit `00cd0e2` e já não corresponde: há uma secção nova, a §2.4.6, com a Tabela 18 e a Figura 11, e as tabelas ≥ 18 e as figuras ≥ 11 foram renumeradas). Resultados novos: limiar da formulação D = 0,47 (sensibilidade 81%, especificidade 51%); MAPE da duração 115% no RF vs 101% na baseline; importância por permutação em `05_evaluation/06_explicabilidade.ipynb`. Na carga, escolheu-se manter o MAE com justificação (segunda opção do ponto 3). Ficam por fazer os itens [ ].
 
-> **Segunda ronda (03/12/2026).** Pipeline re-executado do zero (EDA → DP → 01, 02, 02b, 03, 04 → figuras): datasets idênticos byte a byte, métricas dos 9 modelos iguais (só muda a data nos `.json`), 33 testes passam. MLP nas Tabelas 13 e 15 (fica atrás do melhor modelo em todos os problemas). Multi-rótulo em `05_evaluation/07_comparacoes_adicionais.ipynb`, com nested CV: AUC 0,39 (DMH) e 0,38 (icterícia), sem sinal; o número de registos sozinho dá 0,73 na icterícia. SHAP no `06_explicabilidade.ipynb` (`shap_por_episodio.csv` para o dashboard). Anexo C novo no relatório. Errata E15 (capa "Outubro de 2026" no PDF entregue; E8–E14 também confirmados no PDF; o `.md` não tem tabelas partidas). `validacao_enunciado.md` marcado como validado. `Aulas/` retirado do índice do git e posto no `.gitignore` (continua no histórico: tornar o repo privado é decisão do grupo). Fora do âmbito, a pedido: conversão para Word/PDF.
+> **Segunda ronda (03/12/2026).** Pipeline re-executado do zero (EDA → DP → 01, 02, 02b, 03, 04 → figuras): datasets idênticos byte a byte, métricas dos 9 modelos iguais (só muda a data nos `.json`), 33 testes passam. MLP nas Tabelas 13 e 15 (fica atrás do melhor modelo em todos os problemas). Multi-rótulo em `05_evaluation/07_comparacoes_adicionais.ipynb`, com nested CV: AUC 0,39 (DMH) e 0,38 (icterícia), sem sinal; o número de registos sozinho dá 0,73 na icterícia. SHAP no `06_explicabilidade.ipynb` (`shap_por_episodio.csv` para o dashboard). Anexo C novo no relatório. Errata E15 (capa "Outubro de 2026" no PDF entregue; E8–E14 também confirmados no PDF; o `.md` não tem tabelas partidas). `validacao_enunciado.md` marcado como validado. `Aulas/` mantém-se no git (decisão do grupo). Fora do âmbito, a pedido: conversão para Word/PDF.
 
 ---
 
@@ -70,7 +70,7 @@ for tr, te in StratifiedKFold(5, shuffle=True, random_state=0).split(X, y):
 imp = np.mean(imps, axis=0)  # importância média nos folds de teste
 ```
 
-- [x] (Se houver tempo) **SHAP** para ter explicações locais por episódio, que é o que o dashboard do Projeto 2 vai precisar. Acrescentar `shap` ao `requirements.txt`.
+- [x] **SHAP** para ter explicações locais por episódio, para o dashboard do Projeto 2. → Feito no `06_explicabilidade.ipynb` (`shap_por_episodio.csv`, Figura 19, Anexo C); `shap` no `requirements.txt`.
 - [x] **Nova secção §2.4.6 Explicabilidade dos Modelos**, com uma figura e uma tabela das importâncias por permutação. Comparar com a importância por impureza e explicar a diferença pela correlação entre features.
 - [x] **Tabela 22 (§3.1.5):** na linha do `cls_C_knn5`, acrescentar "importância por permutação (§2.4.6)" ao uso aprovado.
 
@@ -154,11 +154,11 @@ O teste de permutação dá p = 0,12 (não se distingue do acaso), o Kappa em ne
 - [x] **Documentos repetidos** (`relatorio_04.md`, `analise_critica_e_notas_modelacao.md`, `avaliacao_resultados.md`, `relatorio_ate_agora.md`, `apresentacao_professor_04_05*.md`): pôr no topo de cada um "Documento de trabalho; a referência é `05_evaluation/AASE_Modeling_Evaluation.md`", ou movê-los para `arquivo/`.
 - [x] **§2.4.2, linha 440:** nota sobre o teste de permutação: "O MAE real no teste de permutação (6,24) difere do da Tabela 13 (6,30) por usar outras divisões; a conclusão não muda."
 - [x] **`README.md`:** atualizar a tabela de resultados (ainda tem a carga e uma accuracy de 61,54%), os "17 testes" (são 33), os ficheiros que não existem (`relatorio_data_understanding.md`, `relatorio_auditoria.md`) e acrescentar o `02b`, o `04_sintese` e a pasta `05_evaluation/`.
-- [x] **`requirements.txt`:** acrescentar `pandas`, se algum notebook ou o código do ponto 1 o usar, e `shap`, se fizerem o ponto 2. → não é necessário: nenhum notebook usa `pandas` e o SHAP não foi feito.
-- [x] **Repositório público:** tirar `Aulas/` (PDFs e demos do professor) ou tornar o repo privado.
+- [x] **`requirements.txt`:** acrescentar `pandas`, se algum notebook o usar, e `shap`. → Feito: `shap==0.54.1` acrescentado (usado no `06_explicabilidade.ipynb`); o `pandas` não é necessário, porque nenhum notebook o usa.
+- [x] **Repositório público:** `Aulas/` fica no git, por decisão do grupo (é usada pelos colegas para rever a matéria).
 - [x] **`03_classificacao_patologia.ipynb`:** demora mais de 13 minutos. Pôr uma flag para reduzir as permutações quando só se quer reproduzir. → feito: flag `MODO_RAPIDO` na célula de configuração (30 permutações e 1 repetição da nested CV, ≈ 2,5 min; não grava nada em `modelos/`). Por omissão está `False`, que reproduz os resultados do relatório.
 - [x] (Opcional) **MLP** como comparação numa linha das Tabelas 13 e 15, porque o professor o usa nas duas demos; manter a exclusão justificada na §2.1.3.
-- [x] (Opcional, ranking) **Classificação multi-rótulo:** 22 dos 39 episódios têm mais de uma patologia (com a normalização `norm_pat` do pipeline; o valor 26 estava errado), e a icterícia aparece em cerca de 21 episódios mas só é predominante em 7. Um modelo binário por patologia ("tem icterícia?") responde diretamente a *"predict pathology"*. Ainda não foi testado; se o testarem, fixem as features antes e usem nested CV.
+- [x] (Opcional, ranking) **Classificação multi-rótulo:** 22 dos 39 episódios têm mais de uma patologia; a icterícia aparece em 21 episódios mas só é predominante em 7. → Feito em `05_evaluation/07_comparacoes_adicionais.ipynb` (features fixadas antes, nested CV): AUC 0,39 (DMH) e 0,38 (icterícia), sem sinal; relatório, Anexo C (Tabela 33 e Figura 18).
 
 ---
 
