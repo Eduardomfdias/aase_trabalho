@@ -1,5 +1,7 @@
 # AASE — O que fizemos nas Fases 4 (Modeling) e 5 (Evaluation)
 
+> **Documento de trabalho.** A referência é `05_evaluation/AASE_Modeling_Evaluation.md`.
+
 **Grupo 2** · Apresentação ao professor · dezembro de 2026
 Detalhe completo: [`AASE_Modeling_Evaluation.md`](AASE_Modeling_Evaluation.md)
 

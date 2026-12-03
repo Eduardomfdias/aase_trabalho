@@ -1,5 +1,7 @@
 # AASE — Fases 4 e 5 · VERSÃO EXPLICADA (guião para responder ao professor)
 
+> **Documento de trabalho.** A referência é `05_evaluation/AASE_Modeling_Evaluation.md`.
+
 **Grupo 2** · dezembro de 2026
 Versão de estudo de [`apresentacao_professor_04_05.md`](apresentacao_professor_04_05.md). Mesma estrutura, com:
 

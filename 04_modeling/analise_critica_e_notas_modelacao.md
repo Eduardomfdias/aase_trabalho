@@ -1,5 +1,7 @@
 # Análise Crítica e Notas de Modelação — Fase 4 (CRISP-DM)
 
+> **Documento de trabalho.** A referência é `05_evaluation/AASE_Modeling_Evaluation.md`.
+
 **Projeto:** AASE 2026/27 · **Datas:** 2026-11-04 (Iteração 1) · 2026-11-22 (Iteração 2, revisão crítica e nested CV)
 
 > Este ficheiro junta os antigos `analise_critica_aulas.md` e `notas_modelacao.md`. É o **diário técnico** da modelação:

@@ -1,3 +1,5 @@
+> **Documento de trabalho.** A referência é `05_evaluation/AASE_Modeling_Evaluation.md`.
+
 Universidade do Minho
 
 Escola de Engenharia

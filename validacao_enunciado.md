@@ -2,7 +2,7 @@
 
 **Data:** 2026-12-03
 **Fonte:** `enunciado.md` (versão original), `AASE_DU_DP.md`, `05_evaluation/AASE_Modeling_Evaluation.md`
-**Estado:** ⏳ por validar pelo grupo
+**Estado:** ✅ Validado pelo grupo (03/12/2026): a duração do internamento como regressão principal, a formulação A (6 patologias) como resposta à classificação, o Stratified 5-Fold × 10 como validação e o Kaggle fora do âmbito
 
 > **Atualização (03/12/2026):** seguiu-se a opção A (não reescrever o relatório entregue). As alterações ao BU e à DP estão em `05_evaluation/AASE_Modeling_Evaluation.md` **§2.5 (Tabela 18)** e a errata (C1, C2, I1–I5, T1, T2, T4, T5 e EP001) na **§3.2.6 (Tabela 27)**. O EP001 foi verificado nos dados: ver E7 da Tabela 27.
 
@@ -19,7 +19,7 @@
 | E2 | **Regression: predict length of stay** | ODM2 principal: `los_dias` (do 1.º ao último registo), `reg_los_rf`, `02b_regressao_length_of_stay.ipynb` | ✅ Feito no Modeling/Evaluation · ❌ **ainda falta no DU_DP** (ver secção 3) | [ ] |
 | E3 | **Classification: predict pathology** | Formulação A (6 patologias, LOO), `cls_A_knn5`; grupos C/D como complemento | ✅ | [ ] |
 | E4 | **Clustering: patients in terms of clinical conditions** | k-Means k = 2 sobre o perfil fisiológico, validado contra a patologia | ✅ Convém uma frase no relatório a ligar *"clinical conditions"* ao perfil fisiológico | [ ] |
-| E5 | Um ou mais modelos integrados no BI (Projeto 2) | Aprovados: `clu_kmeans_k2`, `cls_C_knn5`, `cls_D_rf` | ✅ | [ ] |
+| E5 | Um ou mais modelos integrados no BI (Projeto 2) | Aprovados: `clu_kmeans_k2`, `cls_C_knn5`; `cls_D_rf` passou a candidato (AUC equivalente ao número de registos sozinho; p = 0,12) | ✅ | [ ] |
 | E6 | Prazos: 19/10 (BU), 09/11 (DU & DP), 14/12 (Modeling & Evaluation) | Iguais nos documentos | ✅ | [ ] |
 | E7 | Grupos de 4 elementos no máximo | O DU_DP §2.2.1 diz "**Um** analista de dados responsável pelo projeto" | ⚠️ Corrigir, a menos que o trabalho seja mesmo individual | [ ] |
 | E8 | Avaliação: Report 20% · Methodology 20% · **Results 30% (ranking entre grupos)** · Continuous 25% · Peer 5% | Pesos iguais | ✅ | [ ] |
@@ -69,7 +69,7 @@ O trabalho existe (`03_data_preparation/dataset_los_24h.csv`, secção 7c do `da
 
 O DU_DP já foi **entregue**. Escolher uma opção:
 
-- [ ] **Opção A (recomendada):** não mexer no DU_DP entregue. Acrescentar ao relatório final uma secção "Alterações ao BU/DU/DP" (alinhamento com o enunciado, critério da duração, dataset, EP028) e corrigir lá os erros F1–F5. É o mais honesto do ponto de vista do CRISP-DM, que é iterativo.
+- [x] **Opção A (recomendada, escolhida):** não mexer no DU_DP entregue. Acrescentar ao relatório final uma secção "Alterações ao BU/DU/DP" (alinhamento com o enunciado, critério da duração, dataset, EP028) e corrigir lá os erros F1–F5. É o mais honesto do ponto de vista do CRISP-DM, que é iterativo.
 - [ ] **Opção B:** atualizar o próprio `AASE_DU_DP.md`, se o relatório final consolidar todas as fases num só documento.
 
 ---

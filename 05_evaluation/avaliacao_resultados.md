@@ -1,5 +1,7 @@
 # Fase 5 — Tarefa 5.1: Avaliar resultados (CRISP-DM)
 
+> **Documento de trabalho.** A referência é `05_evaluation/AASE_Modeling_Evaluation.md`.
+
 **Projeto:** AASE 2026/27 · **Data:** 2026-11-22
 **Fontes:** `AASE_DU_DP.md` §2.1.3–§2.1.4 (ON, CS-N), `04_modeling/relatorio_04.md` (resultados e ressalvas R1–R20)
 

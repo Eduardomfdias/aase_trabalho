@@ -1,5 +1,7 @@
 # Relatório — Fase 4: Modeling (CRISP-DM)
 
+> **Documento de trabalho.** A referência é `05_evaluation/AASE_Modeling_Evaluation.md`.
+
 **Projeto:** AASE 2026/27 — Análise de Sinais e Episódios Clínicos (internamento neonatal, janeiro–abril de 2024)
 **Entrega:** P1 — Modeling & Evaluation (semana de 14/12/2026)
 **Suporte:**
@@ -78,7 +80,7 @@ A modelação decorreu em **duas iterações**, como prevê o ciclo do CRISP-DM:
 | ODM | Protocolo | Métrica principal | Teste contra o acaso |
 |---|---|---|---|
 | ODM1 | Silhueta, Davies-Bouldin e cotovelo para k = 2..10; validação externa (cluster × grupo de patologia) | Silhueta | Teste exato de Fisher |
-| ODM2 | **Leave-One-Out** (n = 40); R² sobre as previsões out-of-fold agregadas | MAE (+ RMSE, NMAE, R²) | Comparação com a baseline mediana |
+| ODM2 | **Stratified 5-Fold × 10** (estratificado por carga > 0 na carga e por tercis na duração); LOO só como verificação; R² sobre as previsões out-of-fold agregadas | MAE (+ RMSE, NMAE, R²) | Comparação com a baseline mediana |
 | ODM3 | **Stratified 5-Fold × 10** (seeds 0–9); LOO só para as 6 classes | **Kappa de Cohen** (+ BalAcc, F1-macro, AUC) | Teste de permutação (300) |
 | Todos | **Nested CV**: ciclo interno 4/5-Fold escolhe os hiperparâmetros; ciclo externo avalia | Igual à principal | — |
 
