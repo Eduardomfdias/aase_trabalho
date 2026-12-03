@@ -18,6 +18,3 @@ __pycache__/
 
 # Ambiente virtual
 .venv/
-
-# Materiais das aulas (direitos do docente; não publicar)
-Aulas/
