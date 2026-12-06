@@ -1,7 +1,7 @@
 # Checklist CRISP-DM — Projeto AASE 2026/27
 
 Projeto: **NeoData Clinics — Análise de Sinais e Episódios Clínicos Neonatais**  
-Estado global: **Fases 1 a 3 Concluídas ✅ | Fase 4 Modeling — Iteração 2 concluída ✅ (`04_modeling/04_sintese_modeling.ipynb`) | Fase 5 Evaluation 🔄 por consolidar | Fase 6 (Deployment / Projeto 2) Por Realizar ⏳**
+Estado global: **Fases 1 a 3 Concluídas ✅ | Fase 4 Modeling — Iteração 2 concluída ✅ (`04_modeling/04_sintese_modeling.ipynb`) | Fase 5 Evaluation concluída ✅ (`05_evaluation/AASE_Modeling_Evaluation.md`) | Fase 6 (Deployment / Projeto 2) Por Realizar ⏳**
 
 ---
 
@@ -38,9 +38,9 @@ Estado global: **Fases 1 a 3 Concluídas ✅ | Fase 4 Modeling — Iteração 2 
   - [x] Matriz de correlação entre sinais vitais
 - [x] **Verificar Qualidade dos Dados**
   - [x] Identificação de formatos de data não padronizados e datas inválidas (`2024-02-31`)
-  - [x] Identificação de 242 registos fora de intervalos fisiológicos
-  - [x] Deteção de 60 grupos de timestamps duplicados
-  - [x] Relatório detalhado em `02_data_understanding/relatorio_data_understanding.md`
+  - [x] Identificação de 242 registos inválidos (149 com valores em falta, 78 fora dos intervalos definidos [70 sinais vitais + 8 horas inválidas] e 15 não numéricos)
+  - [x] Deteção de 60 grupos de timestamps duplicados (cópias exatas)
+  - [x] Relatório detalhado em `02_data_understanding/relatorio_du_proposta.md` (consolidado em `AASE_DU_DP.md`)
 
 ---
 
@@ -50,12 +50,12 @@ Estado global: **Fases 1 a 3 Concluídas ✅ | Fase 4 Modeling — Iteração 2 
   - [x] Reconciliação de identificadores: 58 brutos → 47 normalizados em SV; 45 brutos → 39 normalizados em Patologias
   - [x] Critérios de elegibilidade temporal para regressão ($\ge 5$ SpO₂ inicial, $\ge 3$ SpO₂ futuro → 40 episódios)
 - [x] **Limpar Dados**
-  - [x] Filtros de validade fisiológica (9 615 registos mantidos, 242 excluídos)
+  - [x] Filtros de validade (9 615 registos mantidos, 242 excluídos: 149 em falta, 78 fora dos intervalos, 15 não numéricos)
   - [x] Consolidação de leituras concorrentes pela mediana
 - [x] **Construir Dados**
   - [x] Engenharia de atributos nas primeiras 24h e no episódio completo
   - [x] Variável-alvo analítica: `carga_dessaturacao_futura` = $\sum(90 - \text{SpO}_2)$ para SpO₂ < 90% após 24h
-  - [x] `duracao_dias` definido rigorosamente como contagem de datas de calendário distintas com registos
+  - [x] `duracao_dias` definido em `dataset_final.csv` como contagem de datas de calendário distintas; na regressão do enunciado (`dataset_los_24h.csv`), `los_dias` mede o intervalo contínuo entre o 1.º e o último timestamp (+1 h, / 24; *proxy* da monitorização, r = 0,996 com `duracao_dias`)
 - [x] **Integrar Dados**
   - [x] Cruzamento de sinais vitais e patologias predominantes (39 com diagnóstico, 8 sem diagnóstico)
   - [x] Ficheiro consolidado `dataset_final.csv` (47 episódios)
@@ -90,17 +90,17 @@ Estado global: **Fases 1 a 3 Concluídas ✅ | Fase 4 Modeling — Iteração 2 
 
 ---
 
-## Fase 5 — Evaluation (Avaliação) 🔄 — ver `05_evaluation/plano_execucao_evaluation.md`
+## Fase 5 — Evaluation (Avaliação) ✅ — consolidado em `05_evaluation/AASE_Modeling_Evaluation.md`
 
 - [x] **Avaliar Resultados face aos Objetivos de Negócio**
-  - [x] ON1 (Estratificação de risco): **Atingido** via clustering não supervisionado (grupos interpretáveis e fisiologicamente consistentes).
-  - [x] ON2 (Antecipar severidade respiratória): **Limitação crítica identificada**. A utilidade preditiva às 24h não superou o baseline empírico devido a 70% de zeros e dimensão amostral reduzida.
-  - [x] ON3 (Apoio ao diagnóstico): **Limitação crítica identificada**. Sinais vitais de 24h não possuem especificidade suficiente para discriminar patologias raras com 1 ou 2 exemplos.
+  - [x] ON1 (Perfis fisiológicos): **Atingido em grande parte** via clustering não supervisionado (dois perfis fisiológicos interpretáveis e estáveis; falta validação clínica e associação a risco, e parte da separação acompanha a duração da monitorização).
+  - [x] ON2 (Antecipar duração do internamento / severidade respiratória): **Não atingido**. Nem a duração (`los_dias`, MAE 6,30 vs 6,35 dias) nem a carga de dessaturação futura superam a baseline às 24h.
+  - [x] ON3 (Apoio ao diagnóstico): **Parcialmente atingido (exploratório e retrospetivo)**. Sinais vitais do episódio completo não discriminam as 6 patologias específicas (só reconhecem DMH); com patologias agrupadas (C-kNN), há associação fraca (Kappa 0,26 fixo, 0,19 em nested CV, p = 0,040 nominal, não significativo após Bonferroni).
 - [x] **Revisão do Processo (Quality Assurance)**
-  - [x] Auditoria técnica integral: eliminação de discrepâncias de contagem, correção de imputação de missing values e erradicação de riscos de data leakage.
-- [ ] **Determinar Próximos Passos**
-  - [x] Documentação das lições aprendidas e limitações remanescentes
-  - [ ] Preparação para integração analítica no Projeto 2 (BI)
+  - [x] Auditoria técnica integral: eliminação de discrepâncias de contagem, correção de imputação de missing values, erradicação de riscos de data leakage, verificação dos 15 duplicados de patologias (0 alterações de classe) e 33 testes automáticos.
+- [x] **Determinar Próximos Passos**
+  - [x] Documentação das lições aprendidas, errata (E1–E16) e limitações remanescentes
+  - [x] Decisão de avançar para o Projeto 2 (BI) com 2 modelos aprovados (`clu_kmeans_k2`, `cls_C_knn5`, uso exploratório/retrospetivo) e recomendar reformulação do ON2 como triagem binária às 24h
 
 ---
 

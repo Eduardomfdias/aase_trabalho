@@ -1,7 +1,9 @@
 # Data Understanding — AASE 2026/27
 
+> **Nota:** Documento de trabalho (proposta de texto da Fase 2). O relatório entregue consolidado é `AASE_DU_DP.md` e a errata está em `05_evaluation/AASE_Modeling_Evaluation.md` (§3.2.6).
+
 **Disciplina:** Aprendizagem Automática em Sistemas Empresariais  
-**Fase CRISP-DM:** 3 — Data Understanding  
+**Fase CRISP-DM:** 2 — Data Understanding  
 **Autores:** Eduardo Dias, Rui Carneiro  
 **Data:** novembro de 2026
 

@@ -52,11 +52,11 @@ aase_trabalho/
 
 ### Sinais Vitais (`1_sinais_vitais_por_hora-1.csv`)
 - **9 857 registos brutos** correspondentes a **47 episódios únicos** após normalização de identificadores (os 58 identificadores iniciais continham variantes gráficas e espaços).
-- **9 615 registos fisiologicamente válidos (97,5%)** após aplicação de limites biológicos neonatal (SpO₂ ∈ [50, 100], FC ∈ [50, 350], Perfusão ∈ [0, 20]).
+- **9 615 registos válidos (97,5%)** e **242 excluídos (2,5%)**: 149 com valores em falta, 78 fora dos intervalos definidos (SpO₂ ∈ [50, 100], FC ∈ [50, 350], Perfusão ∈ [0, 20], Hora ∈ [0, 23]) e 15 não numéricos.
 - **60 grupos de timestamps duplicados** (cópias exatas) consolidados pela mediana, o que equivale a manter um dos registos.
 
 ### Patologias (`3_patologias_por_dia-1.csv`)
-- **696 registos brutos** correspondentes a **39 episódios únicos** após normalização de identificadores.
+- **696 registos brutos** (681 únicos na chave `(episodio, data, patologia)`, com 15 duplicados exatos cuja deduplicação não altera nenhuma patologia predominante; ver Errata E7) correspondentes a **39 episódios únicos** após normalização de identificadores.
 - Todos os 39 episódios com diagnóstico constam da base de sinais vitais ($39 \cap 47 = 39$).
 - Existem **8 episódios** apenas com monitorização de sinais vitais e sem patologia associada.
 - **6 patologias predominantes** consolidadas (EP001 classificado como Displasia Broncopulmonar: empate 25–25 com Refluxo Gastroesofágico, resolvido por ordem alfabética; ver a errata E7 em `05_evaluation/AASE_Modeling_Evaluation.md`).
@@ -69,10 +69,10 @@ Validação: Stratified 5-Fold × 10 (LOO só como verificação e na formulaç�
 
 | Abordagem | Alvo / Tarefa | Dataset | Melhor modelo | Estatuto |
 |---|---|---|---|---|
-| **Regressão (principal)** | `los_dias`: duração do internamento com as primeiras 24h | `dataset_los_24h.csv` (n=40) | RF + `log1p`: MAE 6,30 vs 6,35 dias da baseline (p = 0,14) | Não aprovado |
+| **Regressão (principal)** | `los_dias`: *proxy* da duração do internamento (monitorização) com as primeiras 24h | `dataset_los_24h.csv` (n=40) | RF + `log1p`: MAE 6,30 vs 6,35 dias da baseline (p = 0,14) | Não aprovado |
 | **Regressão (complementar)** | `carga_dessaturacao_futura` após as 24h | `dataset_regressao_24h.csv` (n=40) | Nenhum bate a baseline (MAE 3,80 vs 3,45) | Não aprovado |
-| **Classificação** | 6 patologias (A); grupos C (3) e D (2) | `dataset_final.csv` (n=39) | A: kNN Kappa 0,17; C: kNN Kappa 0,26 (p = 0,04); D: RF Kappa 0,30, AUC 0,64 (p = 0,12) | C aprovado; D candidato; A não aprovado |
-| **Clustering** | Perfis fisiológicos | `dataset_final.csv` (n=47) | k-Means k = 2: silhueta 0,355 (estável 36 / com dessaturações 11) | Aprovado |
+| **Classificação** | 6 patologias (A); grupos C (3) e D (2), retrospetiva | `dataset_final.csv` (n=39) | A: kNN Kappa 0,17; C: kNN Kappa 0,26 (nested 0,19; p = 0,040 nominal, n.s. Bonferroni); D: RF Kappa 0,30, AUC 0,64 (p = 0,12) | C aprovado (exploratório); D candidato; A não aprovado |
+| **Clustering** | Perfis fisiológicos (descritivos, sem validação clínica de risco) | `dataset_final.csv` (n=47) | k-Means k = 2: silhueta 0,355 (estável 36 / com dessaturações 11) | Aprovado (exploratório) |
 
 ---
 

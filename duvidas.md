@@ -1,5 +1,7 @@
 # Revisão CRISP-DM — Data Understanding e Data Preparation
 
+> **⚠️ Documento histórico (novembro de 2026):** esta auditoria foi realizada **antes** das correções integrais do pipeline (commit `51e90a4` e seguintes). Os problemas aqui identificados como bloqueadores (cabeçalhos duplicados, *target leakage*, imputação, reprodutibilidade e divisão treino/teste) foram posteriormente resolvidos e validados por 33 testes automáticos. A referência atual do projeto é `05_evaluation/AASE_Modeling_Evaluation.md`.
+
 **Repositório analisado:** [Eduardomfdias/aase_trabalho](https://github.com/Eduardomfdias/aase_trabalho)  
 **Âmbito:** fases `02_data_understanding` e `03_data_preparation`  
 **Objetivo:** consolidar a revisão técnica dos notebooks, datasets, validações e checklists, identificando pontos fortes, riscos, inconsistências e ações prioritárias.
