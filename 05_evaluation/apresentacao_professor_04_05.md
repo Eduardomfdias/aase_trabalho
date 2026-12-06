@@ -95,7 +95,7 @@ Detalhe completo: [`AASE_Modeling_Evaluation.md`](AASE_Modeling_Evaluation.md)
 |---|---|
 | ON1: perfis fisiológicos | ✅ Em grande parte: dois perfis descritivos, estável e com dessaturações (silhueta 0,355; sem validação clínica de risco; parte da diferença acompanha a duração da monitorização) |
 | ON2: duração do internamento (enunciado) | ❌ As primeiras 24 h não preveem a duração (*proxy* da monitorização, `los_dias`): o melhor modelo (RF) empata com a mediana (MAE 6,30 vs 6,35 dias; p = 0,14) |
-| ON2: severidade futura (complementar) | ❌ Não se prevê *quanto* vai dessaturar, mas a SpO₂ mínima às 24h indica *se* vai voltar a dessaturar (AUC 0,75, hipótese exploratória a validar) |
+| ON2: severidade futura (complementar) | ❌ Não se prevê *quanto* vai dessaturar; a ocorrência binária tem sinal modesto em CV (LogReg AUC 0,64, Stratified 5-Fold × 10) e na regra univariada exploratória da SpO₂ mínima às 24h (AUC 0,75 *in-sample* em n = 40, sem CV — não comparável diretamente com métricas em CV) |
 | ON3: 6 patologias (enunciado) | ❌ Acima do acaso (Kappa 0,17, p = 0,04), mas só reconhece a DMH (96%); 0% em CMV, anemia, DBP e PCA |
 | ON3: grupos de patologias (retrospetivo) | 🟡 Parcial e exploratório: C-kNN Kappa 0,26 fixo, 0,19 em *nested CV* (p = 0,040 nominal, n.s. após Bonferroni); D-RF p = 0,12, equivalente a `n_registos` |
 

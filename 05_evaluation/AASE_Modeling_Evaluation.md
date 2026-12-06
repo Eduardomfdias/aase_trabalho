@@ -339,7 +339,7 @@ A duração varia entre 1,2 e 35,4 dias (mediana 6,9). Nenhum preditor das prime
 **Figura 4 - Duração do internamento (out-of-fold, média das 10 repetições do Stratified 5-Fold): real vs prevista pelo Random Forest e pela baseline (esquerda) e importância das variáveis das primeiras 24 horas (direita)**
 
 **Regressão da carga de dessaturação (ODM2 complementar).**
-O Ridge com `log1p` produz previsões quase sempre próximas de zero e não acompanha os episódios com carga elevada; o EP026, com a carga mais alta, é fortemente subestimado (Figura 5, à esquerda). Como resultado complementar, a parte 1 de um modelo em duas partes (*hurdle*) prevê apenas **se** haverá dessaturação futura: a regressão logística obtém AUC 0,64 e a regra simples "SpO₂ mínima nas primeiras 24 horas" obtém AUC 0,75 (Figura 5, à direita). A parte 2 (magnitude entre os 12 casos positivos) não foi construída, por haver demasiado poucos casos.
+O Ridge com `log1p` produz previsões quase sempre próximas de zero e não acompanha os episódios com carga elevada; o EP026, com a carga mais alta, é fortemente subestimado (Figura 5, à esquerda). Como resultado complementar, a parte 1 de um modelo em duas partes (*hurdle*) prevê apenas **se** haverá dessaturação futura: a regressão logística obtém AUC 0,64 em validação cruzada (Stratified 5-Fold × 10), enquanto a regra univariada exploratória "SpO₂ mínima nas primeiras 24 horas" obtém AUC 0,75 *in-sample* sobre os 40 episódios (sem validação cruzada, não diretamente comparável à AUC em CV; Figura 5, à direita). A parte 2 (magnitude entre os 12 casos positivos) não foi construída, por haver demasiado poucos casos.
 
 ![Figura 5 - Regressão: real vs previsto e ocorrência de dessaturação futura](figuras/fig04_regressao_loo.png)
 
@@ -558,7 +558,7 @@ A fase de Modeling produziu e avaliou modelos para os três objetivos, em duas i
 
 - **Agrupamento:** dois perfis fisiológicos interpretáveis (estável e com dessaturações), com silhueta 0,355, confirmados pelo método de Ward. Cumpre o CS-DM1 conservador.
 - **Regressão da duração do internamento (enunciado):** os sinais vitais das primeiras 24 horas não preveem a duração (medida pelo *proxy* `los_dias` da monitorização); o melhor modelo empata com a mediana (MAE 6,30 vs 6,35 dias; permutação p = 0,14).
-- **Regressão da carga (complementar):** nenhum modelo bate a baseline "prever zero" (MAE 3,80 vs 3,45). Não cumpre o CS-DM2. A ocorrência de dessaturação futura tem sinal modesto (AUC 0,64 a 0,75).
+- **Regressão da carga (complementar):** nenhum modelo bate a baseline "prever zero" (MAE 3,80 vs 3,45). Não cumpre o CS-DM2. A ocorrência de dessaturação futura tem sinal modesto em validação cruzada (LogReg AUC 0,64) e na regra exploratória *in-sample* da SpO₂ mínima às 24h (AUC 0,75 em n = 40, sem CV).
 - **Classificação:** com as patologias agrupadas, há discriminação acima do acaso, mas fraca (Kappa 0,26 a 0,30; 0,15 a 0,20 em *nested CV*). Nas 6 patologias, o kNN fica acima do acaso (Kappa 0,17, p = 0,04), mas só reconhece a DMH.
 - **Padrão transversal:** a oxigenação (SpO₂ mínima e variabilidade) é a informação dominante, o que a importância por permutação confirma (a SpO₂ mínima é a única variável claramente importante no Random Forest da formulação D). Os perfis e a classificação dependem em parte da duração da monitorização.
 
@@ -586,7 +586,7 @@ A Figura 12 mostra cada objetivo face ao seu próprio critério técnico e à su
 | --- | --- | --- | --- |
 | **ON1** - perfis fisiológicos distintos | **CS-N1:** subgrupos interpretáveis e distinguíveis, com significado assistencial viável | Dois perfis (silhueta 0,355; Ward 0,353). Perfil com dessaturações: SpO₂ mínima 87,2% vs 92,4%, FC 151 vs 139 bpm. 89% dos seus episódios com patologia são respiratórios, contra 57% no perfil estável (Fisher p = 0,12) | **Atingido em grande parte.** Os perfis são interpretáveis e distinguíveis. Falta a validação por um clínico; a associação a risco não é demonstrada, como o próprio CS-N1 prevê. Parte da diferença entre perfis acompanha a duração da monitorização (mediana de 21 vs 5,5 dias) |
 | **ON2** - antecipar a duração do internamento (enunciado) | **CS-N2b:** estimativa quantitativa da *length of stay* às 24 horas | O melhor modelo empata com a mediana (MAE 6,30 vs 6,35 dias; R² −0,12; nested 6,46; p = 0,14). Nenhum preditor com \|ρ\| > 0,3 | **Não atingido.** Os sinais vitais das primeiras 24 horas não contêm a informação que determina a duração |
-| **ON2** - antecipar a severidade (BU) | **CS-N2:** estimativa quantitativa da carga de dessaturação futura | Nenhum modelo bate a baseline (MAE 3,80 vs 3,45 em Stratified 5-Fold × 10; 3,75 em LOO; R² −0,04). Alvo com 70% de zeros e dominado pelo EP026 | **Não atingido.** Resultado complementar: a **ocorrência** de dessaturação futura tem sinal modesto (AUC 0,64; Kappa 0,28) e a SpO₂ mínima das primeiras 24 horas tem AUC 0,75 (exploratório) |
+| **ON2** - antecipar a severidade (BU) | **CS-N2:** estimativa quantitativa da carga de dessaturação futura | Nenhum modelo bate a baseline (MAE 3,80 vs 3,45 em Stratified 5-Fold × 10; 3,75 em LOO; R² −0,04). Alvo com 70% de zeros e dominado pelo EP026 | **Não atingido.** Resultado complementar: a **ocorrência** de dessaturação futura tem sinal modesto em CV (LogReg AUC 0,64; Kappa 0,28) e a SpO₂ mínima das primeiras 24 horas tem AUC 0,75 *in-sample* (exploratório univariado em n = 40, sem CV) |
 | **ON3** - apoiar o diagnóstico diferencial | **CS-N3:** discriminação acima da prevalência histórica | 6 patologias: Kappa 0,17, BalAcc 0,21 vs 0,17, p = 0,04, mas recall de 0% em 4 das 6 patologias. Formulação C: Kappa 0,26 (nested 0,19), BalAcc 0,49 vs 0,33 da baseline, permutação p = 0,04. Formulação D: Kappa 0,30 (nested 0,15), AUC 0,64, p = 0,12, equivalente ao número de registos sozinho (AUC 0,65) | **Parcialmente atingido**, e só com patologias agrupadas: há discriminação acima da prevalência, mas fraca |
 | Transversal | **CS-N4:** linguagem acessível a profissionais de saúde | Resumo para a equipa clínica (Anexo A) | **Atingido**, com confirmação por um profissional de saúde pendente |
 
@@ -624,7 +624,7 @@ O perfil fisiológico global de um episódio é **compatível** com doença resp
 | --- | --- |
 | SpO₂ baixa e variável associada a doença respiratória (DMH, DBP) | **Confirmação.** É o esperado clinicamente, porque a DMH compromete as trocas gasosas. Dá credibilidade aos modelos, mas não acrescenta conhecimento clínico |
 | FC mais elevada no perfil com dessaturações (151 vs 139 bpm) | **Confirmação plausível:** taquicardia compensatória em hipoxemia |
-| Quem dessatura nas primeiras 24 horas tende a voltar a dessaturar | **Confirmação** da prática clínica. O contributo do projeto é **quantificar** que este indicador simples (AUC 0,75) supera modelos multivariáveis com esta dimensão de amostra |
+| Quem dessatura nas primeiras 24 horas tende a voltar a dessaturar | **Confirmação** da prática clínica. O contributo do projeto é **quantificar** este sinal (LogReg AUC 0,64 em CV; indicador univariado SpO₂ mínima às 24h com AUC 0,75 *in-sample* em n = 40, exploratório e não diretamente comparável à AUC em CV) |
 | Os sinais vitais agregados não distinguem icterícia, CMV ou anemia | **Confirmação negativa:** estas patologias não têm uma assinatura esperada em SpO₂ ou FC |
 | A carga de dessaturação acumulada depende do tempo de monitorização (ρ = 0,46) | **Novo para o projeto** (metodológico): o indicador definido no BU mistura gravidade com duração da observação |
 | A estrutura dos dados é essencialmente binária (dessatura / não dessatura) | **Novo para o projeto:** com estes sinais não há mais do que uma fronteira clara entre doentes |
@@ -652,7 +652,7 @@ Em resumo, os sinais vitais agregados de um internamento neonatal contêm **algu
 | Random Forest, formulação D | `cls_D_rf` | 🟡 Candidato | Probabilidade de perfil respiratório (experimental), com o limiar 0,47; importância por permutação (secção 2.4.6) | AUC 0,64, equivalente ao do número de registos sozinho (0,65); permutação p = 0,12 |
 | Árvore d = 3, formulação D | `cls_D_arvore` | 🟡 Só como explicação | Mostrar a regra da raiz (SpO₂ mínima ≤ 94%) | Ramos abaixo da raiz instáveis |
 | Regressão logística (parte 1) | `reg_hurdle_parte1_logreg` | 🟡 Candidato | Indicador experimental de risco de dessaturação após 24 horas | Sinal modesto (AUC 0,64); não responde ao CS-N2 tal como formulado |
-| Regra "SpO₂ mínima nas 24 horas" | — | 🟡 Hipótese a validar | Idem | AUC 0,75, mas encontrada depois de ver os dados |
+| Regra "SpO₂ mínima nas 24 horas" | — | 🟡 Hipótese a validar | Idem | AUC 0,75 *in-sample* (univariada, n = 40, sem CV; não comparável diretamente a métricas em CV), encontrada depois de ver os dados |
 | Random Forest + `log1p`, *length of stay* | `reg_los_rf` | ❌ Não aprovado | — | Empata com a mediana; não significativo (p = 0,14) |
 | kNN k = 5, 6 patologias | `cls_A_knn5` | ❌ Não aprovado | — | Só reconhece a DMH; não cumpre o CS-DM3 |
 | Ridge + `log1p` (carga) | `reg_ridge_log1p` | ❌ Não aprovado | — | Não bate a baseline |
@@ -688,7 +688,7 @@ Todos os modelos aprovados ficam sujeitos a quatro condições:
 
 A avaliação fez surgir três objetivos que respondem melhor às necessidades do serviço do que as formulações originais:
 
-1. **Triagem de risco de dessaturação às 24 horas** ("vai voltar a dessaturar?"), em vez da magnitude. Há sinal (AUC 0,64 a 0,75) e é mais útil para priorizar a vigilância.
+1. **Triagem de risco de dessaturação às 24 horas** ("vai voltar a dessaturar?"), em vez da magnitude. Há sinal modesto em CV (LogReg AUC 0,64) e na regra exploratória *in-sample* da SpO₂ mínima às 24h (AUC 0,75, sem CV), sendo clinicamente mais útil para priorizar a vigilância.
 2. **Indicador de carga normalizado** (carga por hora monitorizada), para separar gravidade de duração da observação.
 3. **Perfil respiratório vs não respiratório** como leitura de apoio, em vez da patologia específica.
 
@@ -811,7 +811,7 @@ Duas passagens do relatório entregue não estão erradas, mas precisam de ser c
 | --- | --- | --- | --- |
 | A | Avançar para o deployment (Projeto 2) com os modelos aprovados | Cumpre o enunciado (pelo menos um modelo no BI); perfis e leitura respiratória interpretáveis num dashboard | Desempenho modesto; exige avisos claros de uso exploratório |
 | B | Nova iteração de modelação com features temporais intra-episódio | Pode melhorar o ON2 e o ON3 | Pouco tempo até à entrega; aumenta o otimismo de seleção com 39 a 40 episódios |
-| C | Reformular o ON2 como triagem binária | Há sinal (AUC 0,64 a 0,75); clinicamente mais útil | Altera um objetivo já entregue; a regra da SpO₂ mínima foi encontrada depois de ver os dados |
+| C | Reformular o ON2 como triagem binária | Há sinal (LogReg AUC 0,64 em CV; SpO₂ mínima AUC 0,75 *in-sample*, sem CV); clinicamente mais útil | Altera um objetivo já entregue; a regra da SpO₂ mínima é exploratória *in-sample* e encontrada depois de ver os dados |
 | D | Novo projeto com mais episódios e outcomes clínicos | Resolve a limitação estrutural | Fora do âmbito e do calendário |
 
 #### 3.3.2 Potencial de Deployment
