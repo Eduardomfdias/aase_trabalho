@@ -79,7 +79,7 @@ Detalhe completo: [`AASE_Modeling_Evaluation.md`](AASE_Modeling_Evaluation.md)
 
 - **O que fizemos:** revimos cada fase com as três perguntas do CRISP-DM: era necessária, foi bem feita, como podia ter sido melhor? Também corremos todo o pipeline do zero (DU → DP → Modeling) num ambiente limpo.
 - **Porquê:** para garantir que os números do relatório são reprodutíveis e para identificar erros do próprio processo.
-- **Output:** os resultados reproduzem-se de forma idêntica e os 33 testes passam. Ficou também uma lista de atividades em falta e uma autocrítica: o protocolo da Iteração 2 devia ter sido usado desde o início.
+- **Output:** os resultados reproduzem-se de forma idêntica e os 33 testes passam (garantem integridade dos dados e do pipeline, sem substituir a validação estatística ou clínica). Ficou também uma lista de atividades em falta e uma autocrítica: o protocolo da Iteração 2 devia ter sido usado desde o início.
 
 ### 5.3 Determinar os próximos passos
 
@@ -93,11 +93,11 @@ Detalhe completo: [`AASE_Modeling_Evaluation.md`](AASE_Modeling_Evaluation.md)
 
 | Objetivo | Resultado |
 |---|---|
-| ON1: perfis fisiológicos | ✅ Em grande parte: dois perfis claros, estável e com dessaturações (silhueta 0,355) |
-| ON2: duração do internamento (enunciado) | ❌ As primeiras 24 h não preveem a duração: o melhor modelo (RF) empata com a mediana (MAE 6,30 vs 6,35 dias; p = 0,14) |
-| ON2: severidade futura (complementar) | ❌ Não se prevê *quanto* vai dessaturar, mas a SpO₂ mínima às 24h indica *se* vai voltar a dessaturar (AUC 0,75) |
+| ON1: perfis fisiológicos | ✅ Em grande parte: dois perfis descritivos, estável e com dessaturações (silhueta 0,355; sem validação clínica de risco; parte da diferença acompanha a duração da monitorização) |
+| ON2: duração do internamento (enunciado) | ❌ As primeiras 24 h não preveem a duração (*proxy* da monitorização, `los_dias`): o melhor modelo (RF) empata com a mediana (MAE 6,30 vs 6,35 dias; p = 0,14) |
+| ON2: severidade futura (complementar) | ❌ Não se prevê *quanto* vai dessaturar, mas a SpO₂ mínima às 24h indica *se* vai voltar a dessaturar (AUC 0,75, hipótese exploratória a validar) |
 | ON3: 6 patologias (enunciado) | ❌ Acima do acaso (Kappa 0,17, p = 0,04), mas só reconhece a DMH (96%); 0% em CMV, anemia, DBP e PCA |
-| ON3: grupos de patologias | 🟡 Parcial: distingue respiratória de não respiratória acima do acaso, mas de forma fraca (Kappa 0,26–0,30) |
+| ON3: grupos de patologias (retrospetivo) | 🟡 Parcial e exploratório: C-kNN Kappa 0,26 fixo, 0,19 em *nested CV* (p = 0,040 nominal, n.s. após Bonferroni); D-RF p = 0,12, equivalente a `n_registos` |
 
 **Conclusão:** há sinal clínico nos sinais vitais, e está na **oxigenação**. Chega para descrever perfis, mas não para prever a duração do internamento, a gravidade nem a patologia específica com tão poucos episódios. A duração depende de variáveis que não temos (idade gestacional, peso ao nascer, suporte ventilatório).
 
