@@ -18,3 +18,7 @@ __pycache__/
 
 # Ambiente virtual
 .venv/
+
+# Deployment — Data Warehouse gerado pelo ETL
+06_deployment/dw/*.duckdb
+06_deployment/dw/*.wal

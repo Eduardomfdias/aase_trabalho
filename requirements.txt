@@ -11,3 +11,8 @@ nbconvert==7.17.2
 ipykernel==7.4.0
 # Explicabilidade (05_evaluation/06_explicabilidade.ipynb)
 shap==0.54.1
+# Deployment / Projeto 2 (06_deployment/)
+duckdb==2.0.1
+pandas==3.1.2
+streamlit==1.68.0
+plotly==6.9.0

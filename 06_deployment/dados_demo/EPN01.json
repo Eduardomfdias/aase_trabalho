@@ -1,0 +1,11 @@
+{
+  "codigo": "EPN01",
+  "origem": "EP001",
+  "seed": 7,
+  "ruido_sd": {
+    "sat_o2": 0.3,
+    "puls_rate": 1.0,
+    "perfusion": 0.02
+  },
+  "deslocamento_dias": 120
+}
