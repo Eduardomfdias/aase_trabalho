@@ -32,15 +32,16 @@ def estado_modelo(modelo_id: str) -> str:
     return "Não aprovado"
 
 
-def selo(modelo_id: str):
-    """Aviso do modelo, igual em todo o lado: um selo com o estado e uma nota com o motivo."""
+def selo(modelo_id: str, mostrar_aviso: bool = True):
+    """Aviso do modelo, igual em todo o lado: um selo com o estado e uma nota opcional."""
     if modelo_id in APROVADOS:
         st.badge("Aprovado com reservas", icon=":material/check_circle:", color="green")
     elif modelo_id in EXPERIMENTAIS:
         st.badge("Experimental", icon=":material/warning:", color="orange")
     else:
         st.badge("Não aprovado", icon=":material/block:", color="red")
-    st.caption(AVISOS[modelo_id])
+    if mostrar_aviso:
+        st.caption(AVISOS[modelo_id])
 
 
 def pt(texto: str) -> str:
@@ -90,3 +91,35 @@ def ver_dados(df: pd.DataFrame, rotulo: str = "Ver dados"):
 
 def nome_modelo(modelo_id: str) -> str:
     return NOMES.get(modelo_id, modelo_id)
+
+
+ROTULOS_FEATURES = {
+    "sat_o2_mean": "SpO₂ média (%)",
+    "sat_o2_min": "SpO₂ mínima (%)",
+    "sat_o2_max": "SpO₂ máxima (%)",
+    "sat_o2_std": "SpO₂ desvio-padrão (%)",
+    "desat_pct": "% horas em dessaturação",
+    "desat_count": "N.º horas em dessaturação",
+    "carga_desat_janela": "Carga de dessaturação (24h)",
+    "carga_dessaturacao": "Carga de dessaturação",
+    "puls_rate_mean": "FC média (bpm)",
+    "puls_rate_min": "FC mínima (bpm)",
+    "puls_rate_max": "FC máxima (bpm)",
+    "puls_rate_std": "FC desvio-padrão (bpm)",
+    "perfusion_mean": "Perfusão média (IP)",
+    "perfusion_min": "Perfusão mínima (IP)",
+    "perfusion_max": "Perfusão máxima (IP)",
+    "perfusion_std": "Perfusão desvio-padrão (IP)",
+    "n_registos_janela": "Registos na janela (24h)",
+    "n_spo2_validos": "Registos SpO₂ válidos (24h)",
+    "n_all_validos": "Registos completos válidos (24h)",
+}
+
+
+def rotulo_feature(col: str) -> str:
+    """Nome legível em português para uma feature (critério CS-N4)."""
+    if col.startswith("j24_"):
+        base = col.removeprefix("j24_")
+        rot = ROTULOS_FEATURES.get(base, base)
+        return rot if "(24h)" in rot else f"{rot} (24h)"
+    return ROTULOS_FEATURES.get(col, col)

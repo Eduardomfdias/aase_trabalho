@@ -1,13 +1,56 @@
 [theme]
 base = "light"
-primaryColor = "#2a78d6"
+primaryColor = "#5b82ad"
+linkColor = "#4e739c"
 backgroundColor = "#ffffff"
-secondaryBackgroundColor = "#f4f7fc"
-textColor = "#0d1219"
-borderColor = "#dde3ee"
-font = "sans serif"
-baseRadius = "medium"
-chartCategoricalColors = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#8996ae"]
+secondaryBackgroundColor = "#f7f8fa"
+textColor = "#1e293b"
+borderColor = "#e5e9f0"
+dataframeBorderColor = "#e5e9f0"
+dataframeHeaderBackgroundColor = "#f7f8fa"
+codeBackgroundColor = "#f1f4f8"
+codeTextColor = "#334155"
+blueColor = "#7ca3cc"
+blueBackgroundColor = "#edf3fa"
+blueTextColor = "#35587c"
+greenColor = "#7bbfa2"
+greenBackgroundColor = "#eaf5f0"
+greenTextColor = "#2c664d"
+orangeColor = "#e8a182"
+orangeBackgroundColor = "#fdf2ec"
+orangeTextColor = "#94492a"
+yellowColor = "#e8ca7d"
+yellowBackgroundColor = "#fcf7e8"
+yellowTextColor = "#7d5e16"
+redColor = "#e08989"
+redBackgroundColor = "#fcedec"
+redTextColor = "#943636"
+grayColor = "#94a3b8"
+grayBackgroundColor = "#f1f4f8"
+grayTextColor = "#475569"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+headingFont = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@600;700&display=swap"
+codeFont = "'JetBrains Mono':https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
+baseFontSize = 14
+baseFontWeight = 400
+headingFontSizes = ["26px", "19px", "16px", "14px", "13px", "12px"]
+headingFontWeights = [600, 600, 600, 600, 500, 500]
+metricValueFontSize = "1.75rem"
+metricValueFontWeight = 600
+baseRadius = "10px"
+buttonRadius = "8px"
+linkUnderline = false
+paddingTop = "1.25rem"
+paddingBottom = "2rem"
+chartCategoricalColors = ["#7ca3cc", "#e8a182", "#7bbfa2", "#e8ca7d", "#e08989", "#a8b3c4"]
+
+[theme.sidebar]
+backgroundColor = "#f7f8fa"
+secondaryBackgroundColor = "#eef1f6"
+textColor = "#1e293b"
+borderColor = "#e5e9f0"
+paddingTop = "0.75rem"
+paddingBottom = "1.5rem"
 
 [server]
 runOnSave = false

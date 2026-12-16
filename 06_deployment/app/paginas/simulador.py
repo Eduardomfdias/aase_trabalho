@@ -5,24 +5,22 @@ import streamlit as st
 from app.lib.cartoes import cartao, grelha
 from app.lib.db import consulta
 from app.lib.inferencia import modelos, prever_tudo, regra_aplicavel
-from app.lib.ui import cabecalho, pt
+from app.lib.ui import cabecalho, pt, rotulo_feature
 from etl.transform import FEATS_EPISODIO_6
 
-ROTULO = {"sat_o2_mean": "SpO₂ média (%)", "sat_o2_min": "SpO₂ mínima (%)", "sat_o2_std": "SpO₂ desvio-padrão",
-          "desat_pct": "% horas em dessaturação", "puls_rate_mean": "FC média (bpm)",
-          "perfusion_mean": "Perfusão média (IP)"}
 FEATS_24H = modelos()["reg_los_rf"].features
 EXTRA_24H = [f for f in modelos()["reg_hurdle_parte1_logreg"].features if f not in FEATS_24H]
-
-cabecalho("Simulador «e se…»",
-          "Parta de um episódio real ou de um perfil típico, mexa nas variáveis e veja como cada modelo reage. "
-          "Serve para perceber os modelos, não para decidir sobre um doente.")
 
 mods = modelos()
 base = consulta("SELECT f.* FROM fact_episodio f JOIN dim_episodio d USING (episodio_key) WHERE d.origem = 'base'")
 cent = mods["clu_kmeans_k2"].meta["centroides"]
 opcoes = [f"Perfil típico · {p}" for p in cent] + base["episodio_key"].tolist()
-partida = st.selectbox("Partir de", opcoes, help="Os valores iniciais dos sliders vêm daqui.")
+
+h_esq, h_dir = st.columns([3, 1.3], vertical_alignment="bottom")
+with h_esq:
+    cabecalho("Simulador «e se…»", "Ajuste as variáveis para testar a resposta dos modelos em tempo real")
+with h_dir:
+    partida = st.selectbox("Partir de", opcoes, help="Os valores iniciais dos sliders vêm daqui.")
 
 if partida.startswith("Perfil típico"):
     ini_ep = cent[partida.split(" · ", 1)[1]]
@@ -49,7 +47,7 @@ with st.container(border=True):
     cols = st.columns(3)
     for i, f in enumerate(FEATS_EPISODIO_6):
         with cols[i % 3]:
-            x_ep[f] = slider(f, ini_ep[f], f, ROTULO[f], "ep")
+            x_ep[f] = slider(f, ini_ep[f], f, rotulo_feature(f), "ep")
 
 with st.expander("Primeiras 24h · usadas pela duração do internamento e pela dessaturação futura",
                  icon=":material/schedule:"):
@@ -58,16 +56,16 @@ with st.expander("Primeiras 24h · usadas pela duração do internamento e pela 
     x_24 = {}
     for i, f in enumerate(FEATS_24H + EXTRA_24H):
         with cols24[i % 4]:
-            x_24[f] = slider(f, ini_24[f], f"j24_{f}", f, "j24")
+            x_24[f] = slider(f, ini_24[f], f"j24_{f}", rotulo_feature(f), "j24")
 
 res = prever_tudo(mods, x_ep, x_24)
 st.subheader("Previsões ao vivo", anchor=False)
 ordem = ["clu_kmeans_k2", "cls_C_knn5", "cls_D_rf", "cls_D_arvore", "cls_A_knn5", "reg_los_rf",
          "reg_hurdle_parte1_logreg"]
-grelha(ordem, lambda mid: cartao(mid, res.get(mid), rotulo_atual="Modelo guardado · valores do simulador"))
+grelha(ordem, lambda mid: cartao(mid, res.get(mid), rotulo_atual="Simulador (ao vivo)"))
 
 r = regra_aplicavel(mods["cls_D_arvore"].meta["regras"], x_ep)
 if r:
     destaque = " A SpO₂ mínima está abaixo de 94%, o primeiro corte da árvore." if x_ep["sat_o2_min"] <= 93.98 else ""
-    st.info(f"`{r['regra']}` → **{r['prevista']}**.{destaque} Limiares arredondados; não é protocolo clínico.",
+    st.info(f"`{pt(r['regra'])}` → **{r['prevista']}**.{destaque} Limiares arredondados; não é protocolo clínico.",
             title="Explicação pela regra da árvore", icon=":material/account_tree:")

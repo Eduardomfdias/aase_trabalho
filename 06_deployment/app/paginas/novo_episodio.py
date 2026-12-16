@@ -15,14 +15,9 @@ from etl.run_etl import MODELOS
 
 DEMO = DEPLOY / "dados_demo" / "EPN01.csv"
 
-cabecalho("Novo episódio",
-          "Carregue os sinais vitais de um episódio: o ETL limpa-os, calcula as features, pontua com os modelos "
-          "e grava tudo no Data Warehouse.")
+cabecalho("Novo episódio", "Carregue um CSV para executar o ETL incremental e pontuar ao vivo")
 
-st.markdown("**Formato esperado** (o mesmo do ficheiro bruto, uma linha por hora, um só episódio):")
 exemplo = "episodio,data,hora,sat_o2,puls_rate,perfusion\nEPN02,2024-05-01,8,95.2,142.1,1.21\n"
-st.code(exemplo, language="text")
-st.download_button("Descarregar modelo de CSV", exemplo, file_name="modelo_episodio.csv", mime="text/csv")
 
 
 def carregar(acao):
@@ -49,7 +44,7 @@ with c1:
                 st.dataframe(prev, hide_index=True, width="stretch", alt="Primeiras linhas do ficheiro carregado")
             except Exception:
                 st.caption("Não foi possível pré-visualizar o ficheiro.")
-        if st.button("Carregar e pontuar", type="primary", disabled=f_sv is None, key="carregar"):
+        if st.button("Carregar e pontuar", type="primary", disabled=f_sv is None, key="carregar", width="stretch"):
             with st.spinner("A executar o ETL incremental…"):
                 carregar(lambda: carregar_ficheiro(cursor(), f_sv.getvalue(),
                                                    f_pat.getvalue() if f_pat is not None else None,
@@ -57,13 +52,14 @@ with c1:
 with c2:
     with st.container(border=True, height="stretch"):
         st.markdown("**:material/science: Episódio de demonstração**")
-        st.caption("EPN01: réplica do EP001 com ruído nos sinais e datas deslocadas para maio de 2024 "
-                   "(gerado por `dados_demo/gerar_demo.py`). Não é um doente real.")
+        st.caption("`EPN01` · réplica sintética do `EP001` com ruído e datas em maio de 2024.")
         rodape()
-        if st.button("Usar episódio de demonstração (EPN01)", key="usar_demo"):
+        if st.button("Usar episódio de demonstração (EPN01)", key="usar_demo", width="stretch"):
             with st.spinner("A executar o ETL incremental…"):
                 carregar(lambda: adicionar_episodio(cursor(), DEMO, MODELOS, origem="demo", modelos=modelos()))
 
+if st.session_state.pop("dw_reposto", False):
+    st.success("Data Warehouse reposto (47 episódios do projeto).")
 if "erro_carregamento" in st.session_state:
     st.error(st.session_state["erro_carregamento"])
 if "ultimo_carregamento" in st.session_state:
@@ -79,14 +75,18 @@ if "ultimo_carregamento" in st.session_state:
         st.session_state["episodio"] = r["episodio"]
         st.switch_page("paginas/ficha.py")
 
-st.divider()
-with st.expander("Repor o Data Warehouse"):
-    st.caption("Volta a correr o ETL completo a partir dos CSV brutos: remove os episódios carregados na app. "
-               "Útil para repetir a demonstração.")
+with st.expander("Formato do CSV e ficheiro modelo", icon=":material/description:"):
+    st.caption("Uma linha por hora, um só episódio (aceita `,` ou `;`).")
+    st.code(exemplo, language="text")
+    st.download_button("Descarregar modelo de CSV", exemplo, file_name="modelo_episodio.csv", mime="text/csv")
+
+with st.expander("Repor o Data Warehouse", icon=":material/restart_alt:"):
+    st.caption("Reconstrói o DW a partir dos CSV brutos e remove os episódios carregados na app.")
     confirma = st.checkbox("Confirmo que quero remover os episódios carregados", key="confirma_repor")
     if st.button("Repor DW", disabled=not confirma, key="repor"):
         with st.spinner("A reconstruir o Data Warehouse…"):
             repor_dw()
         for k in ("ultimo_carregamento", "erro_carregamento", "episodio"):
             st.session_state.pop(k, None)
-        st.success("Data Warehouse reposto (47 episódios do projeto).")
+        st.session_state["dw_reposto"] = True
+        st.rerun()

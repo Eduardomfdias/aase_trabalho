@@ -11,7 +11,11 @@ if str(DEPLOY) not in sys.path:
 
 import streamlit as st  # noqa: E402
 
-st.set_page_config(page_icon="🩺", layout="wide")  # o título do separador vem de cada st.Page
+st.set_page_config(
+    page_icon=":material/monitor_heart:",
+    layout="wide",
+    initial_sidebar_state=220,
+)  # o título do separador vem de cada st.Page
 
 from app.lib.db import ligacao  # noqa: E402
 
@@ -36,8 +40,7 @@ paginas = {
 }
 
 with st.sidebar:
-    st.markdown("### NeoData · Neonatologia")
-    st.caption("Sistema de BI — dados de jan–abr 2024, 47 episódios pseudonimizados. "
-               "Uso académico: as previsões não são diagnóstico.")
+    st.markdown("#### NeoData · Neonatologia")
+    st.caption("BI clínico · jan–abr 2024 · uso académico")
 
 st.navigation(paginas).run()

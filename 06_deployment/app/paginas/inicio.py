@@ -9,9 +9,7 @@ from app.lib.ui import cabecalho, cartao_grafico, grafico, kpi, rodape, selo, ve
 MESES = {1: "janeiro", 2: "fevereiro", 3: "março", 4: "abril", 5: "maio", 6: "junho",
          7: "julho", 8: "agosto", 9: "setembro", 10: "outubro", 11: "novembro", 12: "dezembro"}
 
-cabecalho("Painel do serviço",
-          "Internamento neonatal · indicadores dos 47 episódios do projeto, calculados no Data Warehouse "
-          "(episódios de demonstração e carregados na app não entram)")
+cabecalho("Painel do serviço", "Internamento neonatal · 47 episódios do projeto")
 
 # --- filtros (uma linha, acima dos gráficos) -----------------------------------
 opc = consulta("SELECT DISTINCT mes_admissao m FROM dim_episodio WHERE mes_admissao IS NOT NULL ORDER BY 1")
@@ -53,15 +51,13 @@ df_h = consulta(f"""SELECT t.hora, 100 * avg(f.dessaturacao::INT) pct, count(*) 
                     JOIN dim_episodio d USING (episodio_key)
                     WHERE f.valido AND {where} GROUP BY t.hora ORDER BY t.hora""", params)
 g1, g2 = st.columns(2)
-with g1, cartao_grafico("Perfil fisiológico por grupo de patologia",
-                        "Episódios por grupo de patologia registado e perfil do k-Means"):
+with g1, cartao_grafico("Perfil fisiológico por grupo de patologia", "k-Means (k = 2) × grupo registado"):
     grafico(charts.barras_perfil_grupo(df_pg),
             alt="Episódios por grupo de patologia e perfil; o perfil com dessaturações concentra-se na respiratória")
     rodape()
-    selo("clu_kmeans_k2")
+    selo("clu_kmeans_k2", mostrar_aviso=False)
     ver_dados(df_pg.rename(columns={"grupo": "Grupo", "perfil": "Perfil", "n": "Episódios"}))
-with g2, cartao_grafico("Dessaturações por hora do dia",
-                        "% de registos horários válidos com SpO₂ < 90%, por hora do relógio"):
+with g2, cartao_grafico("Dessaturações por hora do dia", "Registos horários válidos com SpO₂ < 90%"):
     grafico(charts.dessat_por_hora(df_h), alt="Percentagem de horas em dessaturação por hora do dia")
     rodape()
     ver_dados(df_h.rename(columns={"hora": "Hora", "pct": "% em dessaturação", "n": "Registos válidos"}))
@@ -81,8 +77,7 @@ df_alerta = consulta(f"""
 if df_alerta.empty:
     st.info("Nenhum episódio no perfil com dessaturações para estes filtros.")
 else:
-    st.caption("Selecione uma linha para abrir a ficha do episódio. A coluna «Grupo compatível» é a previsão "
-               "de validação cruzada do modelo cls_C_knn5 (associação retrospetiva; erra em ~1/3 dos episódios).")
+    st.caption("Clique numa linha para abrir a ficha · Grupo compatível via `cls_C_knn5` (OOF).")
     ev = st.dataframe(df_alerta, hide_index=True, width="stretch", alt="Episódios no perfil com dessaturações",
                       on_select="rerun", selection_mode="single-row", key="alerta")
     if ev.selection.rows:

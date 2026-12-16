@@ -54,8 +54,8 @@ variável de ambiente `AASE_DB`.
 2. **Episódios** — lista com os valores reais ao lado das previsões OOF; abrir o **EP026** (o mais instável).
 3. **Ficha do episódio** — sinais vitais com as dessaturações, cartões dos modelos (guardado *em treino* vs. OOF vs. real),
    regra da árvore e explicação SHAP.
-4. **Simulador** — partir do «Perfil típico · Perfil estável», baixar a SpO₂ mínima abaixo de 94% e ver o perfil e
-   a regra da árvore mudarem.
+4. **Simulador** — partir do **EP030** (perfil estável, SpO₂ mínima 95,3%), baixar a SpO₂ mínima abaixo de 94%
+   para ver a regra da árvore mudar para *Respiratória*, e baixar ainda mais (~85%) para ver o perfil mudar.
 5. **Novo episódio** — «Usar episódio de demonstração (EPN01)»: o ETL incremental corre e o episódio é pontuado ao vivo;
    abrir a ficha.
 6. **Monitorização** — o EPN01 tem a SpO₂ média fora do intervalo do treino: exemplo de drift e de extrapolação.

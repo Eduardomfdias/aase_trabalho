@@ -9,7 +9,7 @@ from app.lib import charts
 from app.lib.cartoes import cartao, grelha
 from app.lib.db import consulta
 from app.lib.inferencia import modelos, regra_aplicavel
-from app.lib.ui import cartao_grafico, grafico, metrica, pt, ver_dados
+from app.lib.ui import cartao_grafico, grafico, metrica, pt, rotulo_feature, ver_dados
 
 SHAP_CSV = Path(__file__).resolve().parents[3] / "05_evaluation" / "shap_por_episodio.csv"
 ORDEM = ["clu_kmeans_k2", "cls_C_knn5", "cls_D_rf", "cls_D_arvore",
@@ -17,23 +17,26 @@ ORDEM = ["clu_kmeans_k2", "cls_C_knn5", "cls_D_rf", "cls_D_arvore",
 
 eps = consulta("SELECT episodio_key FROM dim_episodio ORDER BY origem, episodio_key")["episodio_key"].tolist()
 atual = st.session_state.get("episodio", eps[0])
-ep = st.selectbox("Episódio", eps, index=eps.index(atual) if atual in eps else 0)
+h_esq, h_dir = st.columns([3, 1], vertical_alignment="bottom")
+with h_dir:
+    ep = st.selectbox("Episódio", eps, index=eps.index(atual) if atual in eps else 0)
 st.session_state["episodio"] = ep
 
 d = consulta("SELECT * FROM dim_episodio WHERE episodio_key = ?", [ep]).iloc[0]
 fe = consulta("SELECT * FROM fact_episodio WHERE episodio_key = ?", [ep])
 
-st.title(f"Episódio {ep}", anchor=False)
 partes = [f"Admissão {pd.Timestamp(d['data_admissao']).strftime('%d/%m/%Y')}" if pd.notna(d["data_admissao"]) else None,
-          f"{int(d['duracao_dias'])} dias com registos" if pd.notna(d["duracao_dias"]) else None,
-          f"Patologia registada: {d['pat_predominante'] or 'sem registo'}", f"Origem: {d['origem']}"]
-st.caption(" · ".join(p for p in partes if p))
+          f"{int(d['duracao_dias'])} dias" if pd.notna(d["duracao_dias"]) else None,
+          d["pat_predominante"] or "Sem patologia registada", d["origem"]]
+with h_esq:
+    st.title(f"Episódio {ep}", anchor=False)
+    st.caption(" · ".join(p for p in partes if p))
 if d["origem"] == "demo":
-    st.info(f"**Episódio de demonstração** ({d['nota'] or 'carregado na app'}). "
-            "Não é um doente real: serve para mostrar o ETL incremental e a pontuação ao vivo.", icon="🧪")
+    st.info(f"Episódio de demonstração ({d['nota'] or 'carregado na app'}) — pontuação ao vivo, sem valor real.",
+            icon=":material/science:")
 elif d["origem"] == "novo":
-    st.info(f"**Episódio carregado na app** ({d['nota'] or 'upload'}). Previsões do modelo guardado, sem valor "
-            "real para comparar.", icon="📥")
+    st.info(f"Episódio carregado na app ({d['nota'] or 'upload'}) — previsões do modelo guardado.",
+            icon=":material/upload_file:")
 
 if fe.empty:
     st.warning("Este episódio não tem registos de sinais vitais válidos: não há features nem previsões.")
@@ -52,8 +55,7 @@ with tab_sv:
     sv = consulta("""SELECT hora_internamento, sat_o2, puls_rate, perfusion, valido
                      FROM fact_sinais_hora WHERE episodio_key = ? AND hora_internamento IS NOT NULL
                      ORDER BY hora_internamento""", [ep])
-    with cartao_grafico("Sinais vitais ao longo do internamento",
-                        "Registos horários; a faixa vermelha marca SpO₂ < 90% e as cruzes cinzentas os registos inválidos"):
+    with cartao_grafico("Sinais vitais ao longo do internamento", "Faixa vermelha: SpO₂ < 90% · cruzes: registos inválidos"):
         grafico(charts.serie_sinais(sv, ep), alt=f"SpO₂, frequência cardíaca e perfusão do episódio {ep} por hora")
         ver_dados(sv.rename(columns={"hora_internamento": "Hora", "sat_o2": "SpO₂", "puls_rate": "FC",
                                      "perfusion": "Perfusão", "valido": "Válido"}))
@@ -74,8 +76,7 @@ with tab_pat:
 
 # --- previsões ---------------------------------------------------------------------
 st.subheader("Leitura dos modelos", anchor=False)
-st.caption("Cada cartão mostra a previsão do modelo guardado e, para os episódios do projeto, a previsão de "
-           "validação cruzada (OOF), feita sem o modelo ter visto este episódio. Compare-as com o valor real.")
+st.caption("Modelo guardado vs. validação cruzada (OOF) e valor real.")
 pr = consulta("SELECT modelo_key, tipo, valor_previsto, valor_num, score, in_sample "
               "FROM fact_predicao WHERE episodio_key = ?", [ep])
 por = {(r.modelo_key, r.tipo): r._asdict() for r in pr.itertuples(index=False)}
@@ -97,7 +98,7 @@ grelha(ORDEM, _cartao)
 arv = modelos()["cls_D_arvore"]
 r = regra_aplicavel(arv.meta["regras"], fe.to_dict())
 if r:
-    st.info(f"`{r['regra']}` → **{r['prevista']}** ({r['n']} episódios de treino, precisão "
+    st.info(f"`{pt(r['regra'])}` → **{r['prevista']}** ({r['n']} episódios de treino, precisão "
             f"{pt(f'{r['precisao']:.0%}')}). Limiares arredondados; não é protocolo clínico.",
             title="Regra da árvore que se aplica", icon=":material/account_tree:")
 
@@ -106,13 +107,12 @@ if SHAP_CSV.exists():
     shap = pd.read_csv(SHAP_CSV)
     shap = shap[shap["episodio"] == ep]
     if not shap.empty:
-        st.subheader("Porque é que o modelo decidiu assim? (SHAP)", anchor=False)
-        st.caption("Contribuição de cada variável para a probabilidade da classe explicada "
-                   "(azul aumenta, laranja diminui). Calculado na Fase 5 (`06_explicabilidade.ipynb`).")
+        st.subheader("Explicabilidade (SHAP)", anchor=False)
+        st.caption("Contribuição de cada variável para a classe prevista (azul aumenta · laranja diminui).")
         feats = [c for c in shap.columns if c.startswith("shap_")]
         for col, (_, linha) in zip(st.columns(2), shap.iterrows()):
             v = linha[feats].astype(float).sort_values()
-            nomes = [c.removeprefix("shap_") for c in v.index]
+            nomes = [rotulo_feature(c.removeprefix("shap_")) for c in v.index]
             fig = go.Figure(go.Bar(
                 x=v.values, y=nomes, orientation="h",
                 marker_color=[charts.C["blue"] if x > 0 else charts.C["orange"] for x in v.values],

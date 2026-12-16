@@ -10,9 +10,9 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
 C = {
-    "blue": "#2a78d6", "orange": "#eb6834", "teal": "#1baf7a", "yellow": "#eda100",
-    "red": "#d03b3b", "grey": "#8996ae", "bg": "#f4f7fc", "surf": "#ffffff",
-    "text": "#0d1219", "text2": "#4a5568", "grid": "#e6eaf3",
+    "blue": "#7ca3cc", "orange": "#e8a182", "teal": "#7bbfa2", "yellow": "#e8ca7d",
+    "red": "#e08989", "grey": "#a8b3c4", "bg": "#f7f8fa", "surf": "#ffffff",
+    "text": "#1e293b", "text2": "#64748b", "grid": "#e8ecf2",
 }
 
 # cor fixa por entidade (não muda com filtros)
@@ -36,7 +36,7 @@ def tema(fig: go.Figure, altura: int = ALTURA) -> go.Figure:
     fig.update_layout(
         height=altura, margin=dict(l=4, r=12, t=28, b=4), title=None,
         paper_bgcolor=_TRANSP, plot_bgcolor=_TRANSP,
-        font=dict(color=C["text2"], size=12),
+        font=dict(family="Inter, -apple-system, BlinkMacSystemFont, sans-serif", color=C["text2"], size=12),
         legend=dict(orientation="h", yanchor="bottom", y=1.0, xanchor="left", x=0, title=None,
                     font=dict(size=12), bgcolor=_TRANSP),
         hoverlabel=dict(bgcolor=C["surf"], font_color=C["text"], bordercolor=C["grid"]),
@@ -106,9 +106,9 @@ def serie_sinais(df: pd.DataFrame, episodio: str) -> go.Figure:
                             showlegend=(i == 1), hovertemplate="registo inválido<br>%{y}<extra></extra>",
                             row=i, col=1)
     # dessaturação: faixa SpO₂ < 90% (estado crítico, com rótulo)
-    fig.add_hrect(y0=50, y1=90, row=1, col=1, fillcolor=C["red"], opacity=0.08, line_width=0,
+    fig.add_hrect(y0=50, y1=90, row=1, col=1, fillcolor=C["red"], opacity=0.14, line_width=0,
                   annotation_text="dessaturação (< 90%)", annotation_position="bottom left",
-                  annotation_font_color=C["red"])
+                  annotation_font_color="#b85c5c")
     desat = val[val["sat_o2"] < 90]
     if not desat.empty:
         fig.add_scatter(x=desat["hora_internamento"], y=desat["sat_o2"], mode="markers",
@@ -129,7 +129,7 @@ def heatmap_confusao(mc: pd.DataFrame) -> go.Figure:
     cheio = [[f"real: {r}<br>previsto: {c}" for c in mc.columns] for r in mc.index]
     fig = go.Figure(go.Heatmap(
         z=mc.values, x=x, y=y, text=mc.values, texttemplate="%{text}", customdata=cheio,
-        colorscale=[[0, "#eef4fc"], [1, C["blue"]]], showscale=False, xgap=3, ygap=3,
+        colorscale=[[0, "#f2f6fb"], [1, "#6f97c2"]], showscale=False, xgap=3, ygap=3,
         hovertemplate="%{customdata}<br>%{z} episódios<extra></extra>"))
     fig.update_layout(xaxis_title="Previsto (OOF)", yaxis_title="Real", yaxis_autorange="reversed",
                       xaxis_side="bottom")

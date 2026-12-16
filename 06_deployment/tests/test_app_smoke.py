@@ -58,6 +58,12 @@ def test_novo_episodio_demo(at):
     assert at.success, "carregar o EPN01 tem de mostrar sucesso"
     at.button(key="usar_demo").click().run()
     assert any("já existe" in e.value for e in at.error)
+    # repor DW limpa o banner anterior do EPN01 e mostra apenas a confirmação de reposição
+    at.checkbox(key="confirma_repor").check().run()
+    at.button(key="repor").click().run()
+    assert not at.exception, at.exception
+    assert any("reposto" in s.value for s in at.success)
+    assert not any("EPN01" in s.value for s in at.success)
 
 
 def test_consola_sql(at):

@@ -1,12 +1,12 @@
 """Episódios — lista filtrável com previsões OOF ao lado dos valores reais."""
+import pandas as pd
 import streamlit as st
 
 from app.lib import charts
 from app.lib.db import consulta
-from app.lib.ui import cabecalho
+from app.lib.ui import cabecalho, pt
 
-cabecalho("Episódios",
-          "Valores reais lado a lado com as previsões de validação cruzada (OOF): o modelo não viu o episódio")
+cabecalho("Episódios", "Valores reais e previsões de validação cruzada (OOF)")
 
 df = consulta("""
     SELECT d.episodio_key AS "Episódio", d.origem AS "Origem", d.data_admissao AS "Admissão",
@@ -21,7 +21,7 @@ df = consulta("""
     LEFT JOIN fact_predicao ol ON ol.episodio_key = d.episodio_key AND ol.modelo_key = 'reg_los_rf' AND ol.tipo = 'oof'
     ORDER BY d.origem, d.episodio_key""")
 
-f1, f2, f3 = st.columns([1, 1, 2])
+f1, f2, f3 = st.columns([1, 1, 2], vertical_alignment="bottom")
 perfis = f1.multiselect("Perfil", list(charts.COR_PERFIL), placeholder="Todos")
 origens = f2.multiselect("Origem", sorted(df["Origem"].dropna().unique()), placeholder="Todas")
 texto = f3.text_input("Procurar episódio ou patologia", placeholder="ex.: EP026 ou Icterícia")
@@ -39,18 +39,20 @@ st.caption(f"{len(vis)} de {len(df)} episódios · selecione uma linha para abri
 if vis.empty:
     st.info("Nenhum episódio corresponde à pesquisa. Limpe os filtros para ver a lista completa.")
 else:
+    vis_mostrar = vis.copy()
+    for col_los in ("LOS real", "LOS OOF"):
+        vis_mostrar[col_los] = vis_mostrar[col_los].map(lambda v: "—" if pd.isna(v) else pt(f"{v:.1f} d"))
     ev = st.dataframe(
-        vis, hide_index=True, width="stretch", height=560, alt="Lista de episódios com valores reais e previsões OOF",
+        vis_mostrar, hide_index=True, width="stretch", height=560, alt="Lista de episódios com valores reais e previsões OOF",
         on_select="rerun", selection_mode="single-row", key="lista_episodios",
         column_config={
             "Admissão": st.column_config.DateColumn(format="DD/MM/YYYY"),
             "Dias": st.column_config.NumberColumn(help="Dias de calendário com registos", width="small"),
             "Origem": st.column_config.TextColumn(width="small"),
-            "LOS real": st.column_config.NumberColumn(format="%.1f d", help="Duração real do internamento"),
-            "LOS OOF": st.column_config.NumberColumn(format="%.1f d", help="Previsão de validação cruzada (experimental)"),
+            "LOS real": st.column_config.TextColumn(help="Duração real do internamento"),
+            "LOS OOF": st.column_config.TextColumn(help="Previsão de validação cruzada (experimental)"),
         })
     if ev.selection.rows:
         st.session_state["episodio"] = vis.iloc[ev.selection.rows[0]]["Episódio"]
         st.switch_page("paginas/ficha.py")
-st.caption("Grupo previsto: kNN (formulação C). LOS previsto: Random Forest + log1p (experimental, não supera "
-           "a mediana). Episódios de demonstração não têm OOF: não têm valor real.")
+st.caption("Grupo previsto: `cls_C_knn5` · LOS OOF: `reg_los_rf` (experimental) · episódios novos não têm OOF.")
