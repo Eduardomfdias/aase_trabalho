@@ -22,3 +22,10 @@ __pycache__/
 # Deployment — Data Warehouse gerado pelo ETL
 06_deployment/dw/*.duckdb
 06_deployment/dw/*.wal
+
+# Ferramentas locais (runtime de extensões/agentes)
+.github/modernize/
+.superpowers/
+
+# Ficheiros temporários do Word
+~$*.docx

@@ -38,11 +38,15 @@ aase_trabalho/
 │   ├── 07_comparacoes_adicionais.ipynb       ← MLP e classificação multi-rótulo (nested CV)
 │   ├── shap_por_episodio.csv                 ← Explicações SHAP por episódio (para o BI)
 │   └── figuras/
+├── 06_deployment/                            ← Projeto 2: ETL → DuckDB + app Streamlit (ver README próprio)
 ├── tests/
 │   └── test_pipeline.py                      ← Testes automáticos (pytest: 33 testes) ✅
 ├── dados_aase_202627/                        ← Dados originais (apenas leitura)
 ├── AASE_DU_DP.md                             ← Relatório entregue: BU, DU e DP
 ├── checklist_projeto.md                      ← Estado das entregas do projeto
+├── entregas_finais/
+│   └── AASE_Grupo_2_04_05.docx               ← Relatório final (Word) das Fases 4 e 5
+├── arquivo/                                  ← Documentos históricos de trabalho (auditorias, rascunhos)
 └── README.md
 ```
 
